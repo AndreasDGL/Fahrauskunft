@@ -2,6 +2,7 @@
   {"station":"Südkreuz","from":"2","to":["11","12"],"doors":[7,18],"type":"sbahn"},
   {"station":"Südkreuz","from":"11","to":["2","1"],"doors":[17],"type":"sbahn"},
   {"station":"Südkreuz","from":"12","to":["2","1"],"doors":[9],"type":"sbahn"},
-  {"station":"Westkreuz","from":["11"],"to":["1"],"doors":[11,17],"type":"sbahn"},
+  {"station":"Westkreuz","from":["11"],"to":["1","2"],"doors":[9,14],"type":"sbahn"},
+  {"station":"Westkreuz","from":["11"],"to":["4","3"],"doors":[15,19],"type":"sbahn"},
   {"station":"Pichelsberg","from":"2","address":"Glockenturmstraße 14","doors":[1]}
 ]
