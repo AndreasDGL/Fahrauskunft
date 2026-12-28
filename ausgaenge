@@ -11,4 +11,7 @@
  
   {"station": "Lichtenrade", "from": "S-Bahn Gleis 1", "exits": [{"door": 1, "lines": ["Bus M76", "Bus 172", "Bus 275"], "label": "Bahnhofstr., Hilbertstr."}]},
   {"station": "Lichtenrade", "from": "S-Bahn Gleis 2", "exits": [{"door": 24, "lines": ["Bus M76", "Bus 172", "Bus 275"], "label": "Bahnhofstr., Hilbertstr."}]},
-  
+
+
+]
+
