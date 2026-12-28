@@ -10,10 +10,10 @@
       {
         "door": 24,
         "lines": [
-          "M49",
-          "X34",
-          "X49",
-          "218"
+          "Bus M49",
+          "Bus X34",
+          "Bus X49",
+          "Bus 218"
         ],
         "label": "Schirwindter Allee, Heerstraße"
       }
@@ -30,10 +30,10 @@
       {
         "door": 1,
         "lines": [
-          "M49",
-          "X34",
-          "X49",
-          "218"
+          "Bus M49",
+          "Bus X34",
+          "Bus X49",
+          "Bus 218"
         ],
         "label": "Schirwindter Allee, Heerstraße"
       }
