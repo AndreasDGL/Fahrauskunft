@@ -1,45 +1,8 @@
 [
-  {"station": "Pichelsberg", "from": "2", "exits": [{"door": 1, "label": "Glockenturmstr., Tharauer Allee"}, {"door": 24,"lines": ["Bus M49", "Bus X34", "Bus X49", "Bus 218"], "label": "Schirwindter Allee, Heerstraße"}]},
-  {"station": "Priesterweg", "from": "2", "exits": [{"door": 1, "label": "Priesterweg"}, {"door": 24,"lines": ["Bus M76", "Bus 170", "Bus 264"], "label": "Priesterweg, Prellerweg"}]},
-  {"station": "Priesterweg", "from": "1", "exits": [{"door": 24, "label": "Priesterweg"}, {"door": 1,"lines": ["Bus M76", "Bus 170", "Bus 264"], "label": "Priesterweg, Prellerweg"}]},
-  {"station": "Schichauweg", "from": "1", "exits": [{"door": 1, "lines": ["Bus X83", "Bus 275"], "label": "Schichauweg, Wünsdorfer Str."}, {"door": 12,"lines": ["Bus X83"], "label": "Schichauweg, Miethepfad"}, {"door": 24, "label": "Miethepfad, Kettinger Str."}  ]},
+  {"station": "Pichelsberg", "from": "S-Bahn Gleis 2", "exits": [{"door": 1, "label": "Glockenturmstr., Tharauer Allee"}, {"door": 24,"lines": ["Bus M49", "Bus X34", "Bus X49", "Bus 218"], "label": "Schirwindter Allee, Heerstraße"}]},
+  {"station": "Priesterweg", "from": "S-Bahn Gleis 2", "exits": [{"door": 1, "label": "Priesterweg"}, {"door": 24,"lines": ["Bus M76", "Bus 170", "Bus 264"], "label": "Priesterweg, Prellerweg"}]},
+  {"station": "Priesterweg", "from": "S-Bahn Gleis 1", "exits": [{"door": 24, "label": "Priesterweg"}, {"door": 1,"lines": ["Bus M76", "Bus 170", "Bus 264"], "label": "Priesterweg, Prellerweg"}]},
+  {"station": "Schichauweg", "from": "S-Bahn Gleis 1", "exits": [{"door": 1, "lines": ["Bus X83", "Bus 275"], "label": "Schichauweg, Wünsdorfer Str."}, {"door": 12,"lines": ["Bus X83"], "label": "Schichauweg, Miethepfad"}, {"door": 24, "label": "Miethepfad, Kettinger Str."}  ]},
   {"station": "Tempelhof", "from": "U-Bahn Gleis 1", "exits": [{"door": 1, "lines": ["Bus 140", "Bus 184"], "label": "Tempelhofer D., Ringbahnstr."}, {"door": 18,"lines": ["S-Bahn S41", "S-Bahn S42", "S-Bahn S45", "S-Bahn S46", "S-Bahn S47"], "label": "Tempelhofer D., Hoeppnerstr."}, ]},
   {"station": "Südkreuz", "from": "S-Bahn Gleis 12", "exits": [{"door": 1, "lines": ["Bus 184", "Bus 248"], "label": "Ballonfahrerweg, Werner-Voß-Damm"}, {"door": 24,"lines": ["Bus M46", "Bus 106", "Bus 204", "Bus N42"], "label": "Hildegard-Knef-Pl., Wilhelm-Kabus-Str."}]},
   {"station": "Südkreuz", "from": "S-Bahn Gleis 11", "exits": [{"door": 24, "lines": ["Bus 184", "Bus 248"], "label": "Ballonfahrerweg, Werner-Voß-Damm"}, {"door": 1,"lines": ["Bus M46", "Bus 106", "Bus 204", "Bus N42"], "label": "Hildegard-Knef-Pl., Wilhelm-Kabus-Str."}, {"door": 7,"lines": ["S-Bahn S2", "S-Bahn S25", "S-Bahn S26"]}]},
-  {
-    "station": "Pichelsberg", "from": "2", "exits": [{"door": 1,
-        "label": "Glockenturmstr., Tharauer Allee"
-      },
-      {
-        "door": 24,
-        "lines": [
-          "Bus M49",
-          "Bus X34",
-          "Bus X49",
-          "Bus 218"
-        ],
-        "label": "Schirwindter Allee, Heerstraße"
-      }
-    ]
-  },
-  {
-    "station": "Pichelsberg",
-    "from": "1",
-    "exits": [
-      {
-        "door": 24,
-        "label": "Glockenturmstr., Tharauer Allee"
-      },
-      {
-        "door": 1,
-        "lines": [
-          "Bus M49",
-          "Bus X34",
-          "Bus X49",
-          "Bus 218"
-        ],
-        "label": "Schirwindter Allee, Heerstraße"
-      }
-    ]
-  }
-]
