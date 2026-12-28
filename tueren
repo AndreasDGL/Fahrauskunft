@@ -1,6 +1,6 @@
 [
-  {"station":"Tempelhof","from":"U-Bahn 1","to":["S-Bahn 1","S-Bahn 2"],"doors":[18]},
-  {"station":"Tempelhof","from":"U-Bahn 2","to":["S-Bahn 1","S-Bahn 2"],"doors":[1]},
+  {"station":"Tempelhof","from":"U-Bahn 1","to":["S-Bahn 1","S-Bahn 2"],"doors":[18],"type":"ubahn"},
+  {"station":"Tempelhof","from":"U-Bahn 2","to":["S-Bahn 1","S-Bahn 2"],"doors":[1],"type":"ubahn"},
   {"station":"Südkreuz","from":"2","to":["11","12"],"doors":[7,18],"type":"sbahn"},
   {"station":"Südkreuz","from":"1","to":["11","12"],"doors":[7,18],"type":"sbahn"},
   {"station":"Südkreuz","from":"11","to":["2","1"],"doors":[17],"type":"sbahn"},
