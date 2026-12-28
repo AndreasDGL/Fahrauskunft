@@ -1,0 +1,42 @@
+[
+  {
+    "station": "Pichelsberg",
+    "from": "2",
+    "exits": [
+      {
+        "door": 1,
+        "label": "Glockenturmstr., Tharauer Allee"
+      },
+      {
+        "door": 24,
+        "lines": [
+          "M49",
+          "X34",
+          "X49",
+          "218"
+        ],
+        "label": "Schirwindter Allee, Heerstraße"
+      }
+    ]
+  },
+  {
+    "station": "Pichelsberg",
+    "from": "1",
+    "exits": [
+      {
+        "door": 24,
+        "label": "Glockenturmstr., Tharauer Allee"
+      },
+      {
+        "door": 1,
+        "lines": [
+          "M49",
+          "X34",
+          "X49",
+          "218"
+        ],
+        "label": "Schirwindter Allee, Heerstraße"
+      }
+    ]
+  }
+]
