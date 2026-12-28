@@ -11,8 +11,8 @@
  
   {"station": "Lichtenrade", "from": "S-Bahn Gleis 1", "von":"Schichauweg", "exits": [{"door": 1, "lines": ["Bus M76", "Bus 172", "Bus 275"], "label": "Bahnhofstr., Hilbertstr."}]},
   {"station": "Lichtenrade", "from": "S-Bahn Gleis 2", "von":"Schichauweg", "exits": [{"door": 1, "lines": ["Bus M76", "Bus 172", "Bus 275"], "label": "Bahnhofstr., Hilbertstr."}]},
-  {"station": "Lichtenrade", "from": "S-Bahn Gleis 2", "von":"Malow", "exits": [{"door": 24, "lines": ["Bus M76", "Bus 172", "Bus 275"], "label": "Bahnhofstr., Hilbertstr."}]},
-  {"station": "Lichtenrade", "from": "S-Bahn Gleis 1", "von":"Malow", "exits": [{"door": 24, "lines": ["Bus M76", "Bus 172", "Bus 275"], "label": "Bahnhofstr., Hilbertstr."}]},
+  {"station": "Lichtenrade", "from": "S-Bahn Gleis 2", "von":"Mahlow", "exits": [{"door": 24, "lines": ["Bus M76", "Bus 172", "Bus 275"], "label": "Bahnhofstr., Hilbertstr."}]},
+  {"station": "Lichtenrade", "from": "S-Bahn Gleis 1", "von":"Mahlow", "exits": [{"door": 24, "lines": ["Bus M76", "Bus 172", "Bus 275"], "label": "Bahnhofstr., Hilbertstr."}]},
 
 
 ]
