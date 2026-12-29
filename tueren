@@ -1,8 +1,8 @@
 [
-  {"station":"Tempelhof","from":"U-Bahn 1","to":["S-Bahn 1","S-Bahn 2"],"doors":[18],"type":"ubahn"},
-  {"station":"Tempelhof","from":"U-Bahn 2","to":["S-Bahn 1","S-Bahn 2"],"doors":[1],"type":"ubahn"},
-  {"station":"Tempelhof","from":"S-Bahn 1","to":["U-Bahn 1","U-Bahn 2"],"doors":[19],"type":"sbahn"},
-  {"station":"Tempelhof","from":"S-Bahn 2","to":["U-Bahn 1","U-Bahn 2"],"doors":[6],"type":"sbahn"},
+  {"station":"Tempelhof","from":"U-Bahn 1","to":["S-Bahn 1","S-Bahn 2","Bus 140","Bus 184"],"doors":[18],"type":"ubahn"},
+  {"station":"Tempelhof","from":"U-Bahn 2","to":["S-Bahn 1","S-Bahn 2","Bus 140","Bus 184"],"doors":[1],"type":"ubahn"},
+  {"station":"Tempelhof","from":"S-Bahn 1","to":["U-Bahn 1","U-Bahn 2","Bus 140","Bus 184"],"doors":[19],"type":"sbahn"},
+  {"station":"Tempelhof","from":"S-Bahn 2","to":["U-Bahn 1","U-Bahn 2","Bus 140","Bus 184"],"doors":[6],"type":"sbahn"},
   {"station":"Südkreuz","from":"2","to":["11","12"],"doors":[7,18],"type":"sbahn"},
   {"station":"Südkreuz","from":"1","to":["11","12"],"doors":[7,18],"type":"sbahn"},
   {"station":"Südkreuz","from":"11","to":["2","1"],"doors":[5],"type":"sbahn"},
@@ -12,5 +12,18 @@
   {"station":"Westkreuz","from":["11"],"to":["4","3"],"doors":[15,19],"type":"sbahn"},
   {"station":"Westkreuz","from":["12"],"to":["1","2"],"doors":[16,11],"type":"sbahn"},
   {"station":"Westkreuz","from":["12"],"to":["4","3"],"doors":[10,5],"type":"sbahn"},
-  {"station":"Pichelsberg","from":"2","address":"Glockenturmstraße 14","doors":[1]}
+  {"station":"Pichelsberg","from":"2","address":"Glockenturmstraße 14","doors":[1]},
+
+  {"station":"Alt-Mariendorf","from":["U-Bahn 1","U-Bahn 2"],"to":["Bus M76","Bus X76","Bus 179", "Bus X71", "Bus 277","Bus 181"],"nach":["Lichtenrade","Nahariyastraße","Gerlinger Straße","Kielingerstraße","Hermannstraße", "Flughafen BER", "Walther-Schreiber-Platz", "Forddamm"],"doors":[1,3,4],"type":"ubahn"},
+  {"station":"Alt-Mariendorf","from":["U-Bahn 1","U-Bahn 2"],"to":["Bus M77","Bus 277","Bus 181"],"nach":["Waldsassener Straße", "Walther-Schreiber-Platz","Stadtrandsiedling"],"doors":[12],"type":"ubahn"},
+  {"station":"Westphalweg","from":["U-Bahn 1"],"to":["Bus 282"],"doors":[1],"type":"ubahn"},
+  {"station":"Westphalweg","from":["U-Bahn 2"],"to":["Bus 282"],"doors":[18],"type":"ubahn"},
+  {"station":"Ullsteinstraße","from":["U-Bahn 1"],"to":["Bus 170"],"doors":[18],"type":"ubahn"},
+  {"station":"Ullsteinstraße","from":["U-Bahn 2"],"to":["Bus 170"],"doors":[1],"type":"ubahn"},
+  {"station":"Kaiserin-Augusta-Straße","from":["U-Bahn 1"],"to":["Bus 184"],"doors":[18],"type":"ubahn"},
+  {"station":"Kaiserin-Augusta-Straße","from":["U-Bahn 2"],"to":["Bus 184"],"doors":[1],"type":"ubahn"},
+  {"station":"Alt-Tempelhof","from":["U-Bahn 1"],"to":["Bus M46","Bus 140","Bus 184","Bus 246"],"doors":[18],"type":"ubahn"},
+  {"station":"Alt-Tempelhof","from":["U-Bahn 2"],"to":["Bus M46","Bus 140","Bus 184","Bus 246"],"doors":[1],"type":"ubahn"},
+  {"station":"Tempelhof","from":"U-Bahn 1","to":["Bus 140","Bus 184"],"doors":[1],"type":"ubahn"},
+  {"station":"Tempelhof","from":"U-Bahn 2","to":["Bus 140","Bus 184"],"doors":[18],"type":"ubahn"},
 ]
