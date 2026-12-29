@@ -1,7 +1,10 @@
 [
+  {"station":"Alt-Mariendorf","from":["Bus M76","Bus X76","Bus 179"],"nach":["Forddamm","Walther-Schreiber Platz"],"to":["U-Bahn 1","U-Bahn 2"],"entspannt":150,"zuegig":75,"rennen":60},
+  {"station":"Alt-Mariendorf","from":["U-Bahn 1","U-Bahn 2"],"to":["Bus M76","Bus X76","Bus 179"],"nach":["Lichtenrade","Nahariyastraße","Gerlinger Straße"],"entspannt":110,"zuegig":60,"rennen":45},
   {"station":"Tempelhof","from":["U-Bahn 1","U-Bahn 2"],"to":["S-Bahn 1","S-Bahn 2"],"entspannt":140,"zuegig":75,"rennen":45},
   {"station":"Tempelhof","from":["S-Bahn 1","S-Bahn 2"],"to":["U-Bahn 1","U-Bahn 2"],"entspannt":200,"zuegig":140,"rennen":80},
-  {"station":"Alt-Mariendorf","from":["Bus M76","Bus X76","Bus 179"],"nach":["Forddamm","Walther-Schreiber Platz"],"to":["U-Bahn 1","U-Bahn 2"],"entspannt":150,"zuegig":75,"rennen":60},
-  {"station":"Alt-Mariendorf","from":["U-Bahn 1","U-Bahn 2"], "to":["Bus M76","Bus X76","Bus 179"],"nach":["Lichtenrade","Nahariyastraße","Gerlinger Straße"],"entspannt":110,"zuegig":60,"rennen":45},
-
+  {"station":"Westkreuz","from":"S-Bahn 11","to":["S-Bahn 1"],"zuegig":30},
+  {"station":"Westkreuz","from":"S-Bahn 11","to":["S-Bahn 2"],"zuegig":30},
+  {"station":"Westkreuz","from":"S-Bahn 12","to":["S-Bahn 1"],"zuegig":30},
+  {"station":"Westkreuz","from":"S-Bahn 12","to":["S-Bahn 2"],"zuegig":30}
 ]
