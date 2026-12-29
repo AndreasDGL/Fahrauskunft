@@ -119,6 +119,25 @@ async function get(path,params){
   }
   throw Error('Fahrplandienst nicht erreichbar ('+last+')');
 }
+// Haltestellenliste für sofortige Vorschläge
+const norm=t=>String(t).toLowerCase().replace(/ß/g,'ss').replace(/strasse|str\./g,'str').replace(/[^a-zäöü0-9]+/g,' ').trim();
+let stations=[];
+(async()=>{
+  for(const url of ['haltestellen.json','https://raw.githubusercontent.com/AndreasDGL/Fahrauskunft/refs/heads/main/haltestellen.json']){
+    try{
+      const r=await fetch(url);
+      if(!r.ok)continue;
+      stations=(await r.json()).map(([id,name,w,latitude,longitude])=>({type:'stop',id,name,location:{latitude,longitude},key:' '+norm(name)}));
+      return;
+    }catch{}
+  }
+})();
+function findStations(q){
+  const words=norm(q).split(' ');
+  const score=s=>words.every(w=>s.key.includes(' '+w))?0:1;
+  // die Liste ist nach Bedeutung sortiert, Wortanfänge zuerst
+  return stations.filter(s=>words.every(w=>s.key.includes(w))).sort((a,b)=>score(a)-score(b)).slice(0,5);
+}
 for(const id of ['from','to','stop','st','tile','adr']){
   let timer;
   $(id).oninput=()=>{
@@ -126,19 +145,24 @@ for(const id of ['from','to','stop','st','tile','adr']){
     const q=$(id).value.trim(), box=$(id+'Hits');
     box.innerHTML='';
     if(q.length<2)return;
+    const local=id==='adr'?[]:findStations(q), address=['from','to','tile','adr'].includes(id);
+    const draw=list=>box.replaceChildren(...list.map(l=>{
+      const b=document.createElement('button');b.type='button';
+      b.textContent=short(l.name||l.address);
+      b.onclick=()=>{clearTimeout(timer);picked[id]=l;$(id).value=b.textContent;box.innerHTML='';if(id==='stop')board();if(id==='st')positions();if(id==='adr'){sel={};$('editor').innerHTML='';picker()}};
+      return b;
+    }));
+    draw(local);
+    // Online nur noch für Adressen oder wenn die Liste nichts findet
+    if(local.length&&!address)return;
+    if(!local.length)box.textContent='Suche Vorschläge …';
     timer=setTimeout(async()=>{
-      box.textContent='Suche Vorschläge …';
       try{
-        const list=await get('/locations',{query:q,results:5,poi:false,addresses:id==='from'||id==='to'||id==='tile'||id==='adr',stops:id!=='adr'});
+        const list=await get('/locations',{query:q,results:5,poi:false,addresses:address,stops:!local.length&&id!=='adr'});
         if(q!==$(id).value.trim()||picked[id])return;
-        box.replaceChildren(...list.map(l=>{
-          const b=document.createElement('button');b.type='button';
-          b.textContent=short(l.name||l.address);
-          b.onclick=()=>{picked[id]=l;$(id).value=b.textContent;box.innerHTML='';if(id==='stop')board();if(id==='st')positions();if(id==='adr'){sel={};$('editor').innerHTML='';picker()}};
-          return b;
-        }));
-        if(!list.length)box.textContent='Nichts gefunden';
-      }catch(e){if(q===$(id).value.trim())box.textContent=e.message}
+        draw([...local,...list]);
+        if(!local.length&&!list.length)box.textContent='Nichts gefunden';
+      }catch(e){if(q===$(id).value.trim()&&!local.length)box.textContent=e.message}
     },300);
   };
   $(id).onkeydown=e=>{
@@ -325,10 +349,12 @@ function seconds(w){
   const t={easy:Number(w.entspannt),brisk:Number(w.zuegig??w['zügig']),run:Number(w.rennen)};
   return t.easy>0&&t.brisk>0&&t.run>0?t:undefined;
 }
+// ohne Vorgabe passt alles, sonst muss einer der Texte vorkommen
+const fits=(text,v)=>v==null||[].concat(v).some(x=>(text||'').includes(x));
 const walkTransfer=(p,n)=>seconds(walks.find(w=>!w.address&&p.destination.name.includes(w.station)
   &&side(w.from,p,p.arrivalPlatform,p.destination.id)&&side(w.to,n,n.departurePlatform,n.origin.id)
-  &&(!w.richtung||p.direction.includes(w.richtung))&&(!w.nach||n.direction.includes(w.nach))
-  &&(!w.von||(p.stopovers?.at(-2)?.stop?.name||'').includes(w.von))));
+  &&fits(p.direction,w.richtung)&&fits(n.direction,w.nach)
+  &&fits(p.stopovers?.at(-2)?.stop?.name,w.von)&&fits(n.stopovers?.[1]?.stop?.name,w.weiter)));
 const walkDoor=(leg,stop,plat,addr,start)=>seconds(walks.find(w=>w.address&&addr.toLowerCase().includes(w.address.toLowerCase())
   &&stop.name.includes(w.station)&&side(start?w.to:w.from,leg,plat,stop.id)));
 // Mast aus der Auswahl wie eine Fahrt behandeln
