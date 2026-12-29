@@ -13,8 +13,8 @@
   {"station": "Lichtenrade", "from": ["S-Bahn Gleis 1","S-Bahn Gleis 2"], "von":"Schichauweg", "exits": [{"door": 1, "lines": ["Bus M76", "Bus 172", "Bus 275"], "label": "Bahnhofstr., Hilbertstr."}]},
   {"station": "Lichtenrade", "from": ["S-Bahn Gleis 1","S-Bahn Gleis 2"], "von":"Mahlow", "exits": [{"door": 24, "lines": ["Bus M76", "Bus 172", "Bus 275"], "label": "Bahnhofstr., Hilbertstr."}]},
 
-  {"station": "Hallesches Tor", "from": "U-Bahn Gleis 1", "exits": [{"door": 1, "lines": ["Ubahn U1", "Ubahn U3", "Bus M41", "Bus 248"], "label": "Gitschiner Str., Hallesches Ufer."}, {"door": 18, "label": "Mehringpl., Friedrichstr."}, ]},
-  {"station": "Hallesches Tor", "from": "U-Bahn Gleis 2", "exits": [{"door": 18, "lines": ["Ubahn U1", "Ubahn U3", "Bus M41", "Bus 248"], "label": "Gitschiner Str., Hallesches Ufer."}, {"door": 1, "label": "Mehringpl., Friedrichstr."}, ]},
+  {"station": "Hallesches Tor", "from": "U-Bahn Gleis 1", "exits": [{"door": 1, "lines": ["U-Bahn U1", "U-Bahn U3", "Bus M41", "Bus 248"], "label": "Gitschiner Str., Hallesches Ufer."}, {"door": 18, "label": "Mehringpl., Friedrichstr."}, ]},
+  {"station": "Hallesches Tor", "from": "U-Bahn Gleis 2", "exits": [{"door": 18, "lines": ["U-Bahn U1", "U-Bahn U3", "Bus M41", "Bus 248"], "label": "Gitschiner Str., Hallesches Ufer."}, {"door": 1, "label": "Mehringpl., Friedrichstr."}, ]},
   {"station": "Mehringdamm", "from": "U-Bahn Gleis 1", "exits": [{"door": 1, "lines": ["Bus M19", "Bus 140"], "label": "Mehringdamm, Yorckstr., Gneisenaustr."}, {"door": 18, "label": "Mehringdamm, Obentrautstr., Blücherstr."}, ]},
   {"station": "Mehringdamm", "from": "U-Bahn Gleis 2", "exits": [{"door": 18, "lines": ["Bus M19", "Bus 140"], "label": "Mehringdamm, Yorckstr., Gneisenaustr."}, {"door": 1, "label": "Mehringdamm, Obentrautstr., Blücherstr."}, ]},
   {"station": "Platz der Luftbrücke", "from": "U-Bahn Gleis 1", "exits": [{"door": 1, "lines": ["Bus M43", "Bus 248"], "label": "Platz der Luftbrücke, Dudenstr."}, {"door": 18, "label": "Mehringdamm, Fidicinstr."}, ]},
