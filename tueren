@@ -26,4 +26,6 @@
   {"station":"Alt-Tempelhof","from":["U-Bahn 2"],"to":["Bus M46","Bus 140","Bus 184","Bus 246"],"doors":[1],"type":"ubahn"},
   {"station":"Tempelhof","from":"U-Bahn 1","to":["Bus 140","Bus 184"],"doors":[1],"type":"ubahn"},
   {"station":"Tempelhof","from":"U-Bahn 2","to":["Bus 140","Bus 184"],"doors":[18],"type":"ubahn"},
+  {"station":"Unter den Linden","from":"U6 U-Bahn 1","to":["U5 U-Bahn 1", "U5 U-Bahn 2","Bus 100","Bus 300","Bus 147"],"doors":[18,17,16],"type":"ubahn"},
+  {"station":"Unter den Linden","from":"U6 U-Bahn 2","to":["U5 U-Bahn 1", "U5 U-Bahn 2","Bus 100","Bus 300","Bus 147"],"doors":[1,2,3],"type":"ubahn"},
 ]
