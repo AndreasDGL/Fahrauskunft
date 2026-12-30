@@ -108,10 +108,11 @@ body{min-height:0;height:100vh;height:100dvh;overflow:hidden}
 #naviFlow{position:absolute;left:24px;transform:translateX(-50%);color:#fff;font-size:11px;text-shadow:0 0 2px #000;pointer-events:none;z-index:1;animation:flow 8s linear infinite}
 @keyframes flow{from{top:100%}to{top:-5%}}
 @media(prefers-reduced-motion:reduce){#naviFlow{display:none}}
+#home{display:flex;flex-direction:column}#home>*{flex:none}#version{margin-top:auto;align-self:flex-end;font-size:9px;color:var(--mute)}
 </style></head><body>
 <div id="app">
 <section id="home"><p id="hint">Erst den Start, dann das Ziel antippen.</p><div id="tiles"></div><button type="button" id="edit" aria-pressed="false">Kacheln bearbeiten</button><button type="button" id="addTile" hidden></button>
-<form id="tileForm" hidden><input id="tIcon" placeholder="Zeichen, z. B. 🏠" maxlength="4" aria-label="Zeichen"><input id="tName" placeholder="Name" aria-label="Name"><input id="tile" placeholder="Haltestelle oder Adresse" autocomplete="off" aria-label="Haltestelle oder Adresse"><div class="hits" id="tileHits"></div><button class="go">Kachel speichern</button><div class="row"><button type="button" id="tUp">← nach vorne</button><button type="button" id="tDown">nach hinten →</button></div><button type="button" id="tDel">Kachel löschen</button></form></details></section>
+<form id="tileForm" hidden><input id="tIcon" placeholder="Zeichen, z. B. 🏠" maxlength="4" aria-label="Zeichen"><input id="tName" placeholder="Name" aria-label="Name"><input id="tile" placeholder="Haltestelle oder Adresse" autocomplete="off" aria-label="Haltestelle oder Adresse"><div class="hits" id="tileHits"></div><button class="go">Kachel speichern</button><div class="row"><button type="button" id="tUp">← nach vorne</button><button type="button" id="tDown">nach hinten →</button></div><button type="button" id="tDel">Kachel löschen</button></form><div id="version">alpha0.0.40</div></section>
 <div id="search" hidden>
 <details id="searchBox" open><summary>Suche</summary><form id="f">
 <div class="row"><div style="flex:1;min-width:0">
@@ -120,7 +121,7 @@ body{min-height:0;height:100vh;height:100dvh;overflow:hidden}
 </div><button type="button" id="swap" aria-label="Start und Ziel tauschen">⇅</button></div>
 <div class="row"><button type="button" id="rFilter" aria-expanded="false">Verkehrsmittel</button><input id="rvia" placeholder="Über (Umstieg)" autocomplete="off" aria-label="Über"></div><div class="hits" id="rviaHits"></div><div class="chips" id="rChips" hidden></div><button class="go">Verbindung suchen</button>
 <div class="row"><select id="mode" aria-label="Zeitart"><option value="departure">Abfahrt</option><option value="arrival">Ankunft</option></select><input type="date" id="day" aria-label="Datum"><input type="time" id="clock" aria-label="Uhrzeit, leer bedeutet jetzt"></div>
-</form>
+</form></details>
 <main id="out" aria-live="polite"></main>
 </div>
 
@@ -1307,8 +1308,8 @@ async function transfers(o,trip,line){
     const r=await get('/stops/'+encodeURIComponent(o.stop.id)+'/departures',{when:at,duration:20,results:25,remarks:false});
     const seen=new Set();
     return (r.departures||[]).filter(d=>d.when&&!d.cancelled&&d.tripId!==trip&&d.line.name!==line&&!seen.has(d.line.name+d.direction)&&seen.add(d.line.name+d.direction))
-      .map(d=>`<span>${badge(d)} ${esc(tiny(d.direction))} ${Math.max(0,Math.round((when_(d.when)-when_(at))/60000))} min</span>`).join('');
-  }catch{return ''}
+      .map(d=>({key:d.line.name+'|'+d.direction,html:`<span>${badge(d)} ${esc(tiny(d.direction))} ${Math.max(0,Math.round((when_(d.when)-when_(at))/60000))} min</span>`}));
+  }catch{return null}
 }
 async function openNavi(trip,stopId,update,back){
   if(!update&&!back)remember();
@@ -1333,6 +1334,13 @@ async function openNavi(trip,stopId,update,back){
       }
     }));
     if(id!==naviRun)return;
+    // in Fahrtrichtung: was schon am vorherigen Halt ging, nicht wiederholen
+    let before=new Set();
+    for(let i=0;i<list.length;i++){
+      const found=xf[i];
+      xf[i]=(found||[]).filter(x=>!before.has(x.key)).map(x=>x.html).join('');
+      if(found)before=new Set(found.map(x=>x.key));
+    }
     navi={trip,stopId,list,current:t.currentLocation};
     const color=COLORS[t.line?.product]||'#555';
     $('naviHead').innerHTML=`${badge({line:t.line})} nach ${esc(t.direction)}`;
@@ -1383,7 +1391,6 @@ function drawJourney(){
     }
     row('begin',color,`<b>${esc(l.origin.name)}</b> ab ${rt(l.departure,l.plannedDeparture,l.departureDelay)}<div>${badge(l)} ${esc(l.direction)}</div>`,
       pAttr(i,0)+' '+stopAttr(l.origin,all[0]?.arrival||dep(l))+(action?.i===i?' data-now':''));
-    if(pic&&doorHint(j,rides,i,true))row('pic',color,pic);
     for(const o of stops){
       const n=stopsOf(l).indexOf(o);
       const late=o.arrivalDelay, m=Math.round(late/60);
