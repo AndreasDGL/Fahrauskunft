@@ -105,14 +105,14 @@ body{min-height:0;height:100vh;height:100dvh;overflow:hidden}
 #app .an{margin-left:auto}
 #searchBox>summary{padding:6px 12px;font-weight:700;list-style:revert;border-bottom:1px solid var(--soft)}
 #naviWrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}#naviWrap[hidden]{display:none}
-#naviFlow{position:absolute;left:24px;transform:translateX(-50%);color:#fff;font-size:11px;text-shadow:0 0 2px #000;pointer-events:none;z-index:1;animation:flow 8s linear infinite}
+#naviFlow[hidden]{display:none}#naviFlow{position:absolute;left:24px;transform:translateX(-50%);color:#fff;font-size:11px;text-shadow:0 0 2px #000;pointer-events:none;z-index:1;animation:flow 8s linear infinite}
 @keyframes flow{from{top:100%}to{top:-5%}}
 @media(prefers-reduced-motion:reduce){#naviFlow{display:none}}
 #home{display:flex;flex-direction:column}#home>*{flex:none}#version{margin-top:auto;align-self:flex-end;font-size:9px;color:var(--mute)}
 </style></head><body>
 <div id="app">
 <section id="home"><p id="hint">Erst den Start, dann das Ziel antippen.</p><div id="tiles"></div><button type="button" id="edit" aria-pressed="false">Kacheln bearbeiten</button><button type="button" id="addTile" hidden></button>
-<form id="tileForm" hidden><input id="tIcon" placeholder="Zeichen, z. B. 🏠" maxlength="4" aria-label="Zeichen"><input id="tName" placeholder="Name" aria-label="Name"><input id="tile" placeholder="Haltestelle oder Adresse" autocomplete="off" aria-label="Haltestelle oder Adresse"><div class="hits" id="tileHits"></div><button class="go">Kachel speichern</button><div class="row"><button type="button" id="tUp">← nach vorne</button><button type="button" id="tDown">nach hinten →</button></div><button type="button" id="tDel">Kachel löschen</button></form><div id="version">alpha0.0.40</div></section>
+<form id="tileForm" hidden><input id="tIcon" placeholder="Zeichen, z. B. 🏠" maxlength="4" aria-label="Zeichen"><input id="tName" placeholder="Name" aria-label="Name"><input id="tile" placeholder="Haltestelle oder Adresse" autocomplete="off" aria-label="Haltestelle oder Adresse"><div class="hits" id="tileHits"></div><button class="go">Kachel speichern</button><div class="row"><button type="button" id="tUp">← nach vorne</button><button type="button" id="tDown">nach hinten →</button></div><button type="button" id="tDel">Kachel löschen</button></form><div id="version">alpha0.0.41</div></section>
 <div id="search" hidden>
 <details id="searchBox" open><summary>Suche</summary><form id="f">
 <div class="row"><div style="flex:1;min-width:0">
@@ -129,7 +129,7 @@ body{min-height:0;height:100vh;height:100dvh;overflow:hidden}
 <section id="area" hidden><div class="row"><button type="button" id="areaClose">✕</button><button type="button" id="areaRefresh">↻ Aktualisieren</button><input type="number" id="areaRadius" min="100" max="3000" step="100" aria-label="Radius in Metern"></div><div id="areaMap"></div><div id="areaList"></div></section>
 <section id="trip" hidden><div class="row"><button type="button" id="close">← Zurück</button><button type="button" id="toNavi">In Navigation öffnen</button></div><div id="map"></div><div id="stops"></div></section>
 <section id="debug" hidden><details><summary>GitHub-Speicherung</summary><input id="ghRepo" placeholder="Name/Repository" aria-label="Repository" autocomplete="off"><input id="ghToken" type="password" placeholder="Schlüssel (Token)" aria-label="Schlüssel" autocomplete="off"><button type="button" id="ghSet">Verbinden</button><button type="button" id="ghForget">Schlüssel löschen</button><p class="mute" id="ghInfo"></p></details><button type="button" id="newT">Neuer Türeintrag</button><button type="button" id="newA">Neuer Ausgang</button><button type="button" id="reload">Dateien neu laden</button><div class="mute" id="dbgStatus"></div><select id="dbgT" aria-label="Eintrag aus tueren.json"></select><select id="dbgA" aria-label="Eintrag aus ausgaenge.json"></select><select id="dbgL" aria-label="Eintrag aus laufzeiten.json"></select><div id="dbgOut"></div><button type="button" id="export">Meine Laufzeiten als JSON</button><textarea id="exportOut" rows="10" style="width:100%;font-size:11px" readonly hidden aria-label="Export"></textarea><div id="panel"><h3>Laufzeiten</h3><button type="button" id="back" hidden>← Zurück zur Suche</button><input id="st" placeholder="Haltestelle suchen" autocomplete="off" aria-label="Haltestelle suchen"><div class="hits" id="stHits"></div><div id="have" style="font-size:10px;max-height:22%;overflow:auto;cursor:pointer"></div><input id="adr" placeholder="Adresse (optional, für Haustürwege)" autocomplete="off" aria-label="Adresse"><div class="hits" id="adrHits"></div><div id="pick"></div><div id="editor"></div></div></section>
-<section id="navi" hidden><div id="naviFind"><div class="row"><button type="button" data-nb="back" style="width:48px" aria-label="Zurück">←</button><input id="nstop" placeholder="Fahrt über Haltestelle finden..." autocomplete="off" aria-label="Station"></div><div class="hits" id="nstopHits"></div></div><div id="naviBar" hidden><div class="row"><button type="button" data-nb="back" aria-label="Zurück">←</button><button type="button" data-nb="find">Fahrt suchen</button><button type="button" data-nb="pos">Position</button><button type="button" data-nb="map">Karte</button></div><div id="naviHead"></div></div><div id="naviList"></div><div id="naviWrap" hidden><div id="naviBox" hidden></div><span id="naviFlow" aria-hidden="true">▲</span></div></section>
+<section id="navi" hidden><div id="naviFind"><div class="row"><button type="button" data-nb="back" style="width:48px" aria-label="Zurück">←</button><input id="nstop" placeholder="Fahrt über Haltestelle finden..." autocomplete="off" aria-label="Station"></div><div class="hits" id="nstopHits"></div></div><div id="naviBar" hidden><div class="row"><button type="button" data-nb="back" aria-label="Zurück">←</button><button type="button" data-nb="find">Fahrt suchen</button><button type="button" data-nb="pos">Position</button><button type="button" data-nb="map">Karte</button></div><div id="naviHead"></div></div><div id="naviList"></div><div id="naviWrap" hidden><div id="naviBox" hidden></div><span id="naviFlow" aria-hidden="true" hidden>▲</span></div></section>
 <nav><button type="button" id="tabHome" aria-current="page">Start</button><button type="button" id="tabSearch">Routensuche</button><button type="button" id="tabBoard">Abfahrten</button><button type="button" id="tabNavi">Navi</button><button type="button" id="tabDebug">Debug</button></nav>
 </div>
 <script>
@@ -652,7 +652,7 @@ function render(){
     const head=`<div class="head"><span class="sum">${dur(from,to)} · ${hm(from)} bis ${hm(to)}</span>${rides.map(badge).join('')}${via(j,rides)}</div>`;
     if(!rides.length)return `<article>${head}<div>Nur Fußweg</div></article>`;
     const walk=x=>x.walking&&x.distance?`<div class="mute">Fußweg ${x.distance} m</div>`:'';
-    const a_=`<div class="head"><span class="sum">${dur(from,to)}</span>${via(j,rides)}</div><div class="head">ab <b>${hm(from)}</b>${rides.map(badge).join('')}<span class="an">an <b>${hm(to)}</b></span></div>`;
+    const a_=`<div class="head"><b data-in="${new Date(from).toISOString()}">${inTime(from)||'abgefahren'}</b><span class="an">${via(j,rides)} <span class="sum">${dur(from,to)}</span></span></div><div class="head"><span><b>${hm(from)}</b> ab</span>${rides.map(badge).join('')}<span class="an">an <b>${hm(to)}</b></span></div>`;
     return `<article><details data-s="${esc(sig(j))}"${opened.has(sig(j))?' open':''}><summary><div class="kompakt">${a_}</div><div class="oben">${head}</div></summary>${d1?d1.html:walk(a)}<div class="big">${esc(rides[0].origin.name)}</div>
     ${rides.map((r,i)=>(i?transfer(rides[i-1],r):'')+ride(r,doorHint(j,rides,i))).join('')}
     <div class="big">${esc(rides.at(-1).destination.name)}</div>${d2?d2.html:walk(z)}<div class="row"><button type="button" data-map="${shown.indexOf(j)}">Karte anzeigen</button><button type="button" data-navj="${shown.indexOf(j)}">Im Navi anzeigen</button></div></details></article>`;
@@ -1314,7 +1314,7 @@ async function transfers(o,trip,line){
 async function openNavi(trip,stopId,update,back){
   if(!update&&!back)remember();
   const id=update?naviRun:++naviRun;
-  if(!update){journey=null;navi=null;enter();$('naviHead').textContent='';$('naviBox').innerHTML='<p>Lade Fahrt …</p>'}
+  if(!update){journey=null;navi=null;enter();$('naviFlow').hidden=true;$('naviHead').textContent='';$('naviBox').innerHTML='<p>Lade Fahrt …</p>'}
   try{
     const r=await get('/trips/'+encodeURIComponent(trip),{stopovers:true,remarks:false});
     if(id!==naviRun)return;
@@ -1336,10 +1336,11 @@ async function openNavi(trip,stopId,update,back){
     if(id!==naviRun)return;
     // in Fahrtrichtung: was schon am vorherigen Halt ging, nicht wiederholen
     let before=new Set();
+    const start=Math.max(0,list.findIndex(o=>o.stop.id===stopId));
     for(let i=0;i<list.length;i++){
-      const found=xf[i];
-      xf[i]=(found||[]).filter(x=>!before.has(x.key)).map(x=>x.html).join('');
-      if(found)before=new Set(found.map(x=>x.key));
+      const found=xf[i], ahead=i>=start;
+      xf[i]=(found||[]).filter(x=>!ahead||!before.has(x.key)).map(x=>x.html).join('');
+      if(ahead&&found)before=new Set(found.map(x=>x.key));
     }
     navi={trip,stopId,list,current:t.currentLocation};
     const color=COLORS[t.line?.product]||'#555';
@@ -1348,7 +1349,7 @@ async function openNavi(trip,stopId,update,back){
       `<div id="nArrow" role="img" aria-label="Fahrzeugposition"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2 4 21l8-4 8 4z" fill="#f5d000" stroke="#14233b" stroke-width="2"/></svg></div>`;
     const mid=[...$('naviBox').querySelectorAll('.nrow')].find(x=>list[+x.dataset.i].stop.id===stopId);
     if(mid)$('naviBox').scrollTop=mid.offsetTop-$('naviBox').clientHeight/2+mid.offsetHeight/2;
-    perspective();placeArrow();
+    $('naviFlow').hidden=false;perspective();placeArrow();
   }catch(x){if(id===naviRun&&!update)$('naviBox').innerHTML=`<p>${esc(x.message)}</p>`}
 }
 
@@ -1363,6 +1364,7 @@ function walkInfo(legs,start){
   return {sec,text:`Fußweg ${m?m+' m · ':''}${minutes(sec)} Min.`,from:a.name||a.address};
 }
 const pAttr=(i,n)=>` data-p="${i}:${n}"`;
+const gleisNavi=(l,p)=>p&&['suburban','regional','express'].includes(l.line.product)?` · <b>Gleis ${esc(p)}</b>`:'';
 function connect(p,n){
   const key=keyOf(p,n);fileTimes[key]=walkTransfer(p,n);
   const t=mine(key), api=apiWalk[key], have=(when_(dep(n))-when_(arrv(p)))/1000;
@@ -1389,14 +1391,14 @@ function drawJourney(){
       action={i,html:on?`Einstieg in ${esc(l.origin.name)}, ${inTime(dep(l))}<div>${info}</div>`
         :`${next?'Umstieg':'Ausstieg'} in ${esc(l.destination.name)}, ${inTime(arrv(l))}${next?`<div>→ ${info}</div>`:''}`};
     }
-    row('begin',color,`<b>${esc(l.origin.name)}</b> ab ${rt(l.departure,l.plannedDeparture,l.departureDelay)}<div>${badge(l)} ${esc(l.direction)}</div>`,
+    row('begin',color,`<b>${esc(l.origin.name)}</b> ab ${rt(l.departure,l.plannedDeparture,l.departureDelay)}${gleisNavi(l,l.departurePlatform)}<div>${badge(l)} ${esc(l.direction)}</div>`,
       pAttr(i,0)+' '+stopAttr(l.origin,all[0]?.arrival||dep(l))+(action?.i===i?' data-now':''));
     for(const o of stops){
       const n=stopsOf(l).indexOf(o);
       const late=o.arrivalDelay, m=Math.round(late/60);
       row('small',color,`${esc(o.stop.name)} ${hm(o.arrival||o.plannedArrival)}${late==null?'':` <span class="${m>0?'late':'ok'}">${m>0?'+'+m:m<0?m:'±0'}</span>`}`,pAttr(i,n)+' '+stopAttr(o.stop,o.arrival||o.plannedArrival));
     }
-    row('end',color,`<b>${esc(l.destination.name)}</b> an ${rt(l.arrival,l.plannedArrival,l.arrivalDelay)}${pic}`,pAttr(i,stopsOf(l).length-1)+' '+stopAttr(l.destination,arrv(l)));
+    row('end',color,`<b>${esc(l.destination.name)}</b> an ${rt(l.arrival,l.plannedArrival,l.arrivalDelay)}${gleisNavi(l,l.arrivalPlatform)}${pic}`,pAttr(i,stopsOf(l).length-1)+' '+stopAttr(l.destination,arrv(l)));
     if(next)row('gap','transparent',connect(l,next));
   });
   if(last)row('info','#777',`${last.text}<div><b>${esc(j.legs.at(-1).destination.name||j.legs.at(-1).destination.address)}</b></div>`);
@@ -1429,9 +1431,10 @@ function routeCar(j){
   car=L.marker(at,{icon:arrowIcon(heading(at,list,progress(list)))}).addTo(map);
 }
 setInterval(()=>{if(!$('trip').hidden&&!shownTrip&&lastRoute&&!document.hidden)routeCar(lastRoute)},5000);
+setInterval(()=>{for(const el of $('out').querySelectorAll('[data-in]'))el.textContent=inTime(el.dataset.in)||'abgefahren'},15000);
 function openJourney(j){
   remember();naviRun++;navi=null;journey=structuredClone(j);enter();
-  $('naviBox').innerHTML='';drawJourney();toPos();refreshJourney();
+  $('naviBox').innerHTML='';drawJourney();$('naviFlow').hidden=false;toPos();refreshJourney();
 }
 let fresh=0;
 async function enrich(list){
