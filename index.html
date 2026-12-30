@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="de"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Routensuche</title>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -65,6 +65,8 @@ summary{cursor:pointer;list-style:none}summary>div{margin:2px 0}
 @keyframes fahrt{from{left:0;transform:none}to{left:100%;transform:translateX(-100%)}}
 @media(prefers-reduced-motion:reduce){.lauf span{animation:none}}
 details[open] .kompakt,details:not([open]) .oben{display:none}
+#area{position:absolute;inset:0;z-index:4;background:var(--bg);display:flex;flex-direction:column}#area[hidden],#mapBtn[hidden]{display:none}
+#areaMap{height:50%;flex:none}#areaList{flex:1;overflow:auto;padding:0 12px}fieldset{margin:6px 0}
 nav{display:flex;border-top:1px solid var(--mute)}
 nav button{margin:0;border:0;border-radius:0;border-top:4px solid transparent}
 nav button[aria-current=page]{border-top-color:var(--sig);font-weight:700}
@@ -79,26 +81,55 @@ nav button[aria-current=page]{border-top-color:var(--sig);font-weight:700}
 .badge{background:var(--ink);color:var(--bg);border-radius:4px;padding:1px 7px;font-weight:700}
 .tr{margin:6px 0 6px 12px;font-weight:700}.tr button{width:auto;font-size:13px;padding:4px 8px}
 .ok{color:#178a50}.mid{color:#b07400}.bad{color:#d63b3b}
+body{min-height:0;height:100vh;height:100dvh;overflow:hidden}
+#app{height:100%;aspect-ratio:auto;width:min(100vw,56.25vh);width:min(100vw,56.25dvh)}
+@media(max-width:600px){#app{width:100vw}}
+#app nav{padding-bottom:env(safe-area-inset-bottom,0px);flex:none}#app nav button{font-size:11px}
+#navi{flex:1;min-height:0;display:flex;flex-direction:column;padding:0 8px}#navi[hidden]{display:none}
+#naviList,#naviBox{flex:1;min-height:0;overflow:auto;position:relative}#naviList[hidden],#naviBox[hidden]{display:none}
+.nrow{position:relative;padding:14px 0 14px 56px;min-height:80px;--w:12px}
+.nrow::before{content:"";position:absolute;left:24px;top:0;bottom:0;width:var(--w);transform:translateX(-50%);background:var(--c)}
+.nrow::after{content:"";position:absolute;left:24px;top:22px;width:calc(var(--w)*.8);height:calc(var(--w)*.8);transform:translate(-50%,-50%);border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.nbody{transform-origin:left top}.nxf{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:11px}
+#nArrow{position:absolute;left:24px;transform:translate(-50%,-50%);z-index:2}
+#naviBar button{font-size:12px;padding:6px 2px}#naviFind[hidden],#naviBar[hidden]{display:none}#naviHead{padding:4px 0;font-weight:700;border-bottom:3px solid var(--sig)}
+#naviBox .nrow{padding:6px 0 6px 56px;min-height:46px}#naviBox .nrow::after{top:16px}
+#naviBox .nrow.end::before{top:16px}#naviBox .nrow.begin::before{bottom:auto;height:16px}
+#naviBox .nxf{max-height:4.8em;line-height:1.6;overflow:hidden}
+#naviBox .nrow.small{padding-block:0;min-height:0;font-size:11px}#naviBox .small::after{top:50%;scale:.6}
+#naviBox .walk::before{background:repeating-linear-gradient(var(--mute) 0 4px,transparent 4px 10px)}#naviBox .walk::after,#naviBox .info::after{display:none}
+#naviHead{font-size:18px;line-height:1.35}#naviBox .nrow[data-at]{cursor:pointer}
+#naviBox .nrow.small::after{display:none}#naviBox .nrow.gap::before,#naviBox .nrow.gap::after{display:none}#naviBox .nrow.gap{min-height:0;padding-block:8px}
+#naviBox .nrow.pic::after{display:none}#naviBox .nrow.pic{min-height:0}
+#debug #panel{flex:none;overflow:visible;padding:0}
+#app .an{margin-left:auto}
+#searchBox>summary{padding:6px 12px;font-weight:700;list-style:revert;border-bottom:1px solid var(--soft)}
+#naviWrap{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;overflow:hidden}#naviWrap[hidden]{display:none}
+#naviFlow{position:absolute;left:24px;transform:translateX(-50%);color:#fff;font-size:11px;text-shadow:0 0 2px #000;pointer-events:none;z-index:1;animation:flow 8s linear infinite}
+@keyframes flow{from{top:100%}to{top:-5%}}
+@media(prefers-reduced-motion:reduce){#naviFlow{display:none}}
 </style></head><body>
 <div id="app">
 <section id="home"><p id="hint">Erst den Start, dann das Ziel antippen.</p><div id="tiles"></div><button type="button" id="edit" aria-pressed="false">Kacheln bearbeiten</button><button type="button" id="addTile" hidden></button>
-<form id="tileForm" hidden><input id="tIcon" placeholder="Zeichen, z. B. 🏠" maxlength="4" aria-label="Zeichen"><input id="tName" placeholder="Name" aria-label="Name"><input id="tile" placeholder="Haltestelle oder Adresse" autocomplete="off" aria-label="Haltestelle oder Adresse"><div class="hits" id="tileHits"></div><button class="go">Kachel speichern</button><button type="button" id="tDel">Kachel löschen</button></form></section>
+<form id="tileForm" hidden><input id="tIcon" placeholder="Zeichen, z. B. 🏠" maxlength="4" aria-label="Zeichen"><input id="tName" placeholder="Name" aria-label="Name"><input id="tile" placeholder="Haltestelle oder Adresse" autocomplete="off" aria-label="Haltestelle oder Adresse"><div class="hits" id="tileHits"></div><button class="go">Kachel speichern</button><div class="row"><button type="button" id="tUp">← nach vorne</button><button type="button" id="tDown">nach hinten →</button></div><button type="button" id="tDel">Kachel löschen</button></form></details></section>
 <div id="search" hidden>
-<form id="f">
+<details id="searchBox" open><summary>Suche</summary><form id="f">
 <div class="row"><div style="flex:1;min-width:0">
 <input id="from" placeholder="Start" autocomplete="off" aria-label="Start"><div class="hits" id="fromHits"></div>
 <input id="to" placeholder="Ziel" autocomplete="off" aria-label="Ziel"><div class="hits" id="toHits"></div>
 </div><button type="button" id="swap" aria-label="Start und Ziel tauschen">⇅</button></div>
-<button class="go">Verbindung suchen</button>
+<div class="row"><button type="button" id="rFilter" aria-expanded="false">Verkehrsmittel</button><input id="rvia" placeholder="Über (Umstieg)" autocomplete="off" aria-label="Über"></div><div class="hits" id="rviaHits"></div><div class="chips" id="rChips" hidden></div><button class="go">Verbindung suchen</button>
 <div class="row"><select id="mode" aria-label="Zeitart"><option value="departure">Abfahrt</option><option value="arrival">Ankunft</option></select><input type="date" id="day" aria-label="Datum"><input type="time" id="clock" aria-label="Uhrzeit, leer bedeutet jetzt"></div>
 </form>
 <main id="out" aria-live="polite"></main>
 </div>
-<section id="panel" hidden><button type="button" id="back" hidden>← Zurück zur Suche</button><input id="st" placeholder="Haltestelle suchen" autocomplete="off" aria-label="Haltestelle suchen"><div class="hits" id="stHits"></div><div id="have" style="font-size:10px;max-height:22%;overflow:auto;cursor:pointer"></div><input id="adr" placeholder="Adresse (optional, für Haustürwege)" autocomplete="off" aria-label="Adresse"><div class="hits" id="adrHits"></div><div id="pick"></div><div id="editor"></div></section>
-<section id="board" hidden><label id="radiusBox" hidden>Radius in Metern<input id="radius" type="number" min="100" max="3000" step="100" value="800"></label><div class="row"><input id="stop" placeholder="Haltestelle oder Adresse" autocomplete="off" aria-label="Haltestelle"><button type="button" id="nearGps" aria-label="Standort verwenden" title="Standort" style="width:48px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></button></div><div class="hits" id="stopHits"></div><button type="button" id="filter" aria-expanded="false">Verkehrsmittel</button><div class="chips" id="chips" hidden></div><button type="button" id="platBtn" aria-expanded="false">Gleis/Mast: alle</button><div id="plat" hidden></div><input id="via" placeholder="über Haltestelle (optional)" autocomplete="off" aria-label="über Haltestelle"><div class="hits" id="viaHits"></div><button type="button" id="refresh">↻ Aktualisieren</button><div id="deps" aria-live="polite"></div></section>
-<section id="trip" hidden><button type="button" id="close">Schließen</button><div id="map"></div><div id="stops"></div></section>
-<section id="debug" hidden><details><summary>GitHub-Speicherung</summary><input id="ghRepo" placeholder="Name/Repository" aria-label="Repository" autocomplete="off"><input id="ghToken" type="password" placeholder="Schlüssel (Token)" aria-label="Schlüssel" autocomplete="off"><button type="button" id="ghSet">Verbinden</button><button type="button" id="ghForget">Schlüssel löschen</button><p class="mute" id="ghInfo"></p></details><button type="button" id="newT">Neuer Türeintrag</button><button type="button" id="newA">Neuer Ausgang</button><button type="button" id="reload">Dateien neu laden</button><div class="mute" id="dbgStatus"></div><select id="dbgT" aria-label="Eintrag aus tueren.json"></select><select id="dbgA" aria-label="Eintrag aus ausgaenge.json"></select><select id="dbgL" aria-label="Eintrag aus laufzeiten.json"></select><div id="dbgOut"></div><button type="button" id="export">Meine Laufzeiten als JSON</button><textarea id="exportOut" rows="10" style="width:100%;font-size:11px" readonly hidden aria-label="Export"></textarea></section>
-<nav><button type="button" id="tabHome" aria-current="page">Start</button><button type="button" id="tabSearch">Routensuche</button><button type="button" id="tabTimes">Laufzeiten</button><button type="button" id="tabBoard">Abfahrten</button><button type="button" id="tabDebug">Debug</button></nav>
+
+<section id="board" hidden><label id="radiusBox" hidden>Radius in Metern<input id="radius" type="number" min="100" max="3000" step="100" value="800"></label><div class="row"><input id="stop" placeholder="Haltestelle oder Adresse" autocomplete="off" aria-label="Haltestelle"><button type="button" id="nearGps" aria-label="Standort verwenden" title="Standort" style="width:48px;flex:none"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2 4.5 20.3l.7.7L12 18l6.8 3 .7-.7z"/></svg></button></div><div class="hits" id="stopHits"></div><div class="row"><input type="date" id="bDay" aria-label="Datum"><input type="time" id="bClock" aria-label="Uhrzeit, leer bedeutet jetzt"></div><button type="button" id="filter" aria-expanded="false">Verkehrsmittel</button><div class="chips" id="chips" hidden></div><button type="button" id="platBtn" aria-expanded="false">Gleis/Mast: alle</button><div id="plat" hidden></div><input id="via" placeholder="über Haltestelle (optional)" autocomplete="off" aria-label="über Haltestelle"><div class="hits" id="viaHits"></div><button type="button" id="refresh">↻ Aktualisieren</button><button type="button" id="mapBtn" hidden>Karte anzeigen</button><div id="deps" aria-live="polite"></div></section>
+<section id="area" hidden><div class="row"><button type="button" id="areaClose">✕</button><button type="button" id="areaRefresh">↻ Aktualisieren</button><input type="number" id="areaRadius" min="100" max="3000" step="100" aria-label="Radius in Metern"></div><div id="areaMap"></div><div id="areaList"></div></section>
+<section id="trip" hidden><div class="row"><button type="button" id="close">← Zurück</button><button type="button" id="toNavi">In Navigation öffnen</button></div><div id="map"></div><div id="stops"></div></section>
+<section id="debug" hidden><details><summary>GitHub-Speicherung</summary><input id="ghRepo" placeholder="Name/Repository" aria-label="Repository" autocomplete="off"><input id="ghToken" type="password" placeholder="Schlüssel (Token)" aria-label="Schlüssel" autocomplete="off"><button type="button" id="ghSet">Verbinden</button><button type="button" id="ghForget">Schlüssel löschen</button><p class="mute" id="ghInfo"></p></details><button type="button" id="newT">Neuer Türeintrag</button><button type="button" id="newA">Neuer Ausgang</button><button type="button" id="reload">Dateien neu laden</button><div class="mute" id="dbgStatus"></div><select id="dbgT" aria-label="Eintrag aus tueren.json"></select><select id="dbgA" aria-label="Eintrag aus ausgaenge.json"></select><select id="dbgL" aria-label="Eintrag aus laufzeiten.json"></select><div id="dbgOut"></div><button type="button" id="export">Meine Laufzeiten als JSON</button><textarea id="exportOut" rows="10" style="width:100%;font-size:11px" readonly hidden aria-label="Export"></textarea><div id="panel"><h3>Laufzeiten</h3><button type="button" id="back" hidden>← Zurück zur Suche</button><input id="st" placeholder="Haltestelle suchen" autocomplete="off" aria-label="Haltestelle suchen"><div class="hits" id="stHits"></div><div id="have" style="font-size:10px;max-height:22%;overflow:auto;cursor:pointer"></div><input id="adr" placeholder="Adresse (optional, für Haustürwege)" autocomplete="off" aria-label="Adresse"><div class="hits" id="adrHits"></div><div id="pick"></div><div id="editor"></div></div></section>
+<section id="navi" hidden><div id="naviFind"><div class="row"><button type="button" data-nb="back" style="width:48px" aria-label="Zurück">←</button><input id="nstop" placeholder="Fahrt über Haltestelle finden..." autocomplete="off" aria-label="Station"></div><div class="hits" id="nstopHits"></div></div><div id="naviBar" hidden><div class="row"><button type="button" data-nb="back" aria-label="Zurück">←</button><button type="button" data-nb="find">Fahrt suchen</button><button type="button" data-nb="pos">Position</button><button type="button" data-nb="map">Karte</button></div><div id="naviHead"></div></div><div id="naviList"></div><div id="naviWrap" hidden><div id="naviBox" hidden></div><span id="naviFlow" aria-hidden="true">▲</span></div></section>
+<nav><button type="button" id="tabHome" aria-current="page">Start</button><button type="button" id="tabSearch">Routensuche</button><button type="button" id="tabBoard">Abfahrten</button><button type="button" id="tabNavi">Navi</button><button type="button" id="tabDebug">Debug</button></nav>
 </div>
 <script>
 const APIS=['https://v6.bvg.transport.rest','https://v6.vbb.transport.rest'], $=id=>document.getElementById(id), picked={};
@@ -140,7 +171,7 @@ function findStations(q){
   // die Liste ist nach Bedeutung sortiert, Wortanfänge zuerst
   return stations.filter(s=>words.every(w=>s.key.includes(w))).sort((a,b)=>score(a)-score(b)).slice(0,5);
 }
-for(const id of ['from','to','stop','st','tile','adr','via']){
+for(const id of ['from','to','stop','st','tile','adr','via','nstop','rvia']){
   let timer;
   $(id).oninput=()=>{
     delete picked[id];clearTimeout(timer);
@@ -151,7 +182,7 @@ for(const id of ['from','to','stop','st','tile','adr','via']){
     const draw=list=>box.replaceChildren(...[...new Map(list.map(l=>[short(l.name||l.address),l]).reverse()).values()].reverse().map(l=>{
       const b=document.createElement('button');b.type='button';
       b.textContent=short(l.name||l.address);
-      b.onclick=()=>{clearTimeout(timer);picked[id]=l;$(id).value=b.textContent;box.innerHTML='';if(id==='stop'){if(l.type==='stop'||l.type==='station'){setNear(null);board()}else{delete picked.stop;setNear(l)}}if(id==='via')again();if(id==='st'){have();positions()}if(id==='adr'){sel={};$('editor').innerHTML='';picker()}};
+      b.onclick=()=>{clearTimeout(timer);picked[id]=l;$(id).value=b.textContent;box.innerHTML='';if(id==='stop'){if(l.type==='stop'||l.type==='station'){setNear(null);board()}else{delete picked.stop;setNear(l)}}if(id==='via')again();if(id==='nstop')naviDeps(l);if(id==='st'){have();positions()}if(id==='adr'){sel={};$('editor').innerHTML='';picker()}};
       return b;
     }));
     draw(local);
@@ -205,7 +236,7 @@ async function tighter(base,to){
       if(!p.arrival||asked.has(key)||asked.size>=8)continue;
       asked.add(key);
       try{
-        const r=await get('/journeys',{from:p.destination.id,...place('to',to),departure:p.arrival,results:2,transferTime:0,walkingSpeed:'fast',remarks:false,polylines:true,stopovers:true});
+        const r=await get('/journeys',{from:p.destination.id,...place('to',to),departure:p.arrival,results:2,...routeModes(),transferTime:0,walkingSpeed:'fast',remarks:false,polylines:true,stopovers:true});
         const head=j.legs.slice(0,j.legs.indexOf(p)+1);
         learn(r.journeys||[]);
         for(const t of r.journeys||[]){
@@ -218,9 +249,19 @@ async function tighter(base,to){
     }
   }
   const all=new Map([...base,...extra].map(j=>[sig(j),j]));
-  return drivable([...all.values()]).sort((x,y)=>arr(x)-arr(y)).slice(0,6);
+  return drivable([...all.values()]).sort((x,y)=>arr(x)-arr(y));
 }
-const drivable=list=>list.filter(j=>!j.legs.some(l=>l.cancelled));
+// keine Ausfälle, keine negative Dauer, Umstieg nicht unter -10 Minuten
+const ms_=v=>new Date(v).getTime();
+function plausible(j){
+  const rides=j.legs.filter(isRide), a=j.legs[0], z=j.legs.at(-1);
+  if(ms_(z.arrival||z.plannedArrival)<ms_(a.departure||a.plannedDeparture))return false;
+  return rides.every((l,i)=>{
+    const dep_=ms_(l.departure||l.plannedDeparture), prev=rides[i-1];
+    return !(ms_(l.arrival||l.plannedArrival)<dep_)&&!(prev&&dep_-ms_(prev.arrival||prev.plannedArrival)<-600000);
+  });
+}
+const drivable=list=>list.filter(j=>!j.legs.some(l=>l.cancelled)&&plausible(j));
 const info={};
 let alias=read('alias')||{};
 const canon=(id,p)=>alias[id+'|'+p]||p;
@@ -293,11 +334,13 @@ function preview(list,i){
   fileForm(list===rules?'tueren':'ausgaenge',r,true);
 }
 const FORM={tueren:['station','from','von','richtung','line','to','nach','address','ende','doors'],ausgaenge:['station','from','von','richtung','line','exits']};
+const SHOWN={ausgaenge:['station','from']};
 const HINT={from:'z. B. S-Bahn 1',to:'S-Bahn 2, Bus 170',doors:'7, 18',ende:'ja, wenn die Reise hier endet',exits:'Tür | Linien, mit Komma | Name'};
 const toText=(k,v)=>v==null?'':k==='exits'?v.map(e=>[e.door,(e.lines||[]).join(', '),e.label||''].join(' | ')).join('\n'):k==='ende'?(v?'ja':''):[].concat(v).join(', ');
 const split=v=>v.split(',').map(x=>x.trim()).filter(Boolean);
 function fromText(k,v){
   v=v.trim();if(!v)return;
+  if(k==='station')return base(v);
   if(k==='doors')return split(v).map(Number);
   if(k==='ende')return /^(ja|true)$/i.test(v)||undefined;
   if(k==='exits')return v.split('\n').filter(x=>x.trim()).map(line=>{
@@ -311,9 +354,53 @@ function draw_(name,r){
   const line={product:/U-Bahn/i.test(r.from)||/^U/.test(r.line||'')?'subway':'suburban',name:r.line||(/U-Bahn/i.test(r.from)?'U6':'S')};
   try{$('dbgPic').innerHTML=train(line,(r.doors||[]).map(Number),r.exits||[])}catch{$('dbgPic').innerHTML='<p class="late">Eintrag unvollständig.</p>'}
 }
+let addExit, eList=[], eSpots=[];
+async function editorSpots(stop){
+  const out=$('eSpots');out.innerHTML='<p class="mute">Lade Gleise und Masten …</p>';
+  try{
+    const r=await get('/stops/'+encodeURIComponent(stop.id)+'/departures',{duration:180,results:300,remarks:false});
+    const found=new Map();
+    for(const d of r.departures||[]){
+      const plat=d.platform||d.plannedPlatform, value=NAME[d.line.product]+' '+(plat||d.line.name);
+      const x=found.get(value)||found.set(value,{value,d,lines:new Map(),dirs:new Set()}).get(value);
+      x.lines.set(d.line.name,d);x.dirs.add(d.direction);
+    }
+    eSpots=[...found.values()].sort((a,b)=>rank(a.d)-rank(b.d)||a.value.localeCompare(b.value,'de',{numeric:true}));
+    drawSpots();
+  }catch(x){out.innerHTML=`<p>${esc(x.message)}</p>`}
+}
+function drawSpots(){
+  const f=$('dbgOut').querySelector('form');if(!f)return;
+  const block=key=>{
+    if(!f.elements[key])return '';
+    const chosen=split(f.elements[key].value);
+    return `<b>${key}</b>`+eSpots.map(x=>`<button type="button" class="pos" data-spot="${key}" data-v="${esc0(x.value)}" aria-pressed="${chosen.includes(x.value)}">${[...x.lines.values()].map(d=>badge({line:d.line})).join('')} ${esc(x.value)} → ${esc([...x.dirs].slice(0,2).map(tiny).join(', '))}</button>`).join('');
+  };
+  $('eSpots').innerHTML=block('from')+block('to');
+}
+$('dbgOut').addEventListener('input',e=>{
+  if(e.target.name!=='station')return;
+  const q=e.target.value.trim();eList=q.length<2?[]:findStations(q);
+  $('eHits').innerHTML=eList.map((x,i)=>`<button type="button" data-st="${i}">${esc(x.name)}</button>`).join('');
+});
+$('dbgOut').addEventListener('click',e=>{
+  const st=e.target.closest('[data-st]'), spot=e.target.closest('[data-spot]'), f=e.target.closest('form');
+  if(st){
+    const stop=eList[st.dataset.st];f.elements.station.value=base(stop.name);$('eHits').innerHTML='';
+    f.elements.from.dispatchEvent(new Event('input',{bubbles:true}));editorSpots(stop);
+  }
+  if(spot){
+    const el=f.elements[spot.dataset.spot], set=new Set(split(el.value)), v=spot.dataset.v;
+    set.has(v)?set.delete(v):set.add(v);el.value=[...set].join(', ');
+    el.dispatchEvent(new Event('input',{bubbles:true}));drawSpots();
+  }
+});
 function fileForm(name,r,old){
-  const field=k=>`<label>${k}${k==='exits'?`<textarea name="${k}" rows="4" style="width:100%" placeholder="${HINT[k]}">${esc0(toText(k,r[k]))}</textarea>`:`<input name="${k}" value="${esc0(toText(k,r[k]))}" placeholder="${HINT[k]||''}">`}</label>`;
-  $('dbgOut').innerHTML=`<div id="dbgPic"></div><form class="entry" data-name="${name}" data-old="${old?esc0(JSON.stringify(r)):''}">${FORM[name].map(field).join('')}${codeBox(r)}<button class="go">Auf GitHub speichern</button>${old?'<button type="button" data-remove>Löschen</button>':''}</form>`;
+  const field=k=>(k==='station'?'<div class="hits" id="eHits"></div>':'')+`<label>${k}${k==='exits'?`<textarea name="${k}" rows="4" style="width:100%" placeholder="${HINT[k]}">${esc0(toText(k,r[k]))}</textarea>`:`<input name="${k}" value="${esc0(toText(k,r[k]))}" placeholder="${HINT[k]||''}">`}</label>`;
+  const exitBox=(x,i)=>`<fieldset class="exit"><legend>Exit ${i+1}</legend>${[['door',x.door??''],['lines',(x.lines||[]).join(', ')],['label',x.label||'']].map(([k,v])=>`<label>${k}<input name="${k}" value="${esc0(String(v))}"></label>`).join('')}<button type="button" data-rm>Exit entfernen</button></fieldset>`;
+  const extra=name==='ausgaenge'?`<div id="exitList">${(r.exits||[]).map(exitBox).join('')}</div><button type="button" data-add>+ Add exit</button>`:'';
+  addExit=()=>$('exitList').insertAdjacentHTML('beforeend',exitBox({},$('dbgOut').querySelectorAll('.exit').length));
+  $('dbgOut').innerHTML=`<div id="dbgPic"></div><form class="entry" data-name="${name}" data-old="${old?esc0(JSON.stringify(r)):''}">${(SHOWN[name]||FORM[name]).map(field).join('')}<div id="eSpots"></div>${extra}${codeBox(r)}<button class="go">Auf GitHub speichern</button>${old?'<button type="button" data-remove>Löschen</button>':''}</form>`;
   draw_(name,r);
 }
 $('dbgOut').oninput=e=>{
@@ -323,9 +410,13 @@ $('dbgOut').oninput=e=>{
     let r;
     if(e.target.name==='code')r=JSON.parse(e.target.value);
     else{
-      r={};
-      for(const k of FORM[name]){const v=fromText(k,f.elements[k].value);if(v!==undefined)r[k]=v}
-      f.elements.code.value=JSON.stringify(r,null,1);
+      r=JSON.parse(f.elements.code.value);
+      for(const k of SHOWN[name]||FORM[name]){const v=fromText(k,f.elements[k].value);if(v===undefined)delete r[k];else r[k]=v}
+      if(name==='ausgaenge')r.exits=[...f.querySelectorAll('.exit')].map(b=>{
+        const v=n=>b.querySelector(`[name=${n}]`).value.trim();
+        return {door:Number(v('door')),...(v('lines')&&{lines:split(v('lines'))}),...(v('label')&&{label:v('label')})};
+      });
+      f.elements.code.value=JSON.stringify(r);
     }
     draw_(name,r);
   }catch{}
@@ -364,7 +455,10 @@ async function saveEntry(f,remove){
   }catch(x){alert(x instanceof SyntaxError?'Der Code ist kein gültiges JSON: '+x.message:x.message)}
 }
 $('dbgOut').onsubmit=e=>{e.preventDefault();saveEntry(e.target)};
-$('dbgOut').onclick=e=>{if(e.target.hasAttribute('data-remove'))saveEntry(e.target.closest('form'),true)};
+$('dbgOut').onclick=e=>{
+  if(e.target.hasAttribute('data-add'))addExit();
+  if(e.target.hasAttribute('data-rm')){const f=e.target.closest('form');e.target.closest('.exit').remove();f.elements.station.dispatchEvent(new Event('input',{bubbles:true}))}
+  if(e.target.hasAttribute('data-remove'))saveEntry(e.target.closest('form'),true)};
 $('newT').onclick=()=>fileForm('tueren',{},false);
 $('newA').onclick=()=>fileForm('ausgaenge',{},false);
 const reload=()=>{loadFile('tueren','rules',l=>rules=l);loadFile('ausgaenge','exits',l=>exits=l);loadWalks()};
@@ -407,7 +501,7 @@ function train(line,best,exits=[]){
     :`<div class="boxes">${Array.from({length:total},(_,i)=>total-i).map(d=>`<span style="background:${color[d]||''}">${d}</span>`).join('')}</div>`;
   return text+pic+'<div class="lauf" role="img" aria-label="Fahrtrichtung nach rechts"><span>▶</span></div>';
 }
-function doorHint(j,rides,i){
+function doorHint(j,rides,i,numbers){
   const l=rides[i], next=rides[i+1], p=l.line.product;
   if(p!=='suburban'&&p!=='subway')return '';
   const stops=l.stopovers||[], prev=stops.at(-2)?.stop?.name||'';
@@ -415,6 +509,7 @@ function doorHint(j,rides,i){
   const dest=String(j.legs.at(-1).destination.address||j.legs.at(-1).destination.name||'').toLowerCase();
   const rule=[...rules].sort((a,b)=>!!b.address-!!a.address).find(r=>here(r)&&(next?r.to&&(onTrack(r.to,next,next.departurePlatform)||has(r.to,({bus:'Bus ',tram:'Tram '}[next.line.product]||'')+next.line.name))&&(!r.nach||next.direction.includes(r.nach))
     :r.address?dest.includes(r.address.toLowerCase()):r.ende===true));
+  if(numbers)return rule?.doors;
   if(rule){
     const d=rule.doors.map(Number);
     return train(l.line,d);
@@ -508,6 +603,16 @@ function route(a,b){
   }
   return routes.get(k)??undefined;
 }
+// verfügbare Zeit (inkl. Echtzeit) im Verhältnis zur Gehzeit
+function assess(when,walk){
+  const q=(new Date(when)-Date.now())/1000/Math.max(walk,1);
+  return q>=1.1?['entspannt','']:q>=.75?['zügig laufen','#b08900']:q>=.5?['rennen','#f06060']:q>=.4?['sprinten','#e02020']:['nicht erreichbar','#991515'];
+}
+function inTime(when){
+  const m=Math.round((new Date(when)-Date.now())/60000), p=n=>String(n).padStart(2,'0');
+  return m<0?'':m===0?'jetzt':m<60?'in '+m+' min':'in '+p(Math.floor(m/60))+':'+p(m%60);
+}
+const minutes=sec=>Math.floor(sec/60)+(sec%60<10?0:1);
 function door(j,side){
   const start=side==='start', i=start?j.legs.findIndex(isRide):j.legs.findLastIndex(isRide);
   const legs=start?j.legs.slice(0,i):j.legs.slice(i+1);
@@ -524,9 +629,10 @@ function door(j,side){
   const ride=new Date(start?(r.departure||r.plannedDeparture):(r.arrival||r.plannedArrival)).getTime();
   const at=sec=>hm(ride+(start?-sec:sec)*1000);
   const text=own?`${start?'Losgehen':'Zu Hause'}: entspannt ${at(t.easy)} · zügig ${at(t.brisk)} · rennen ${at(t.run)}`
-    :`${start?'Losgehen':'Ankunft'} ${at(api)}, Gehzeit ${api} Sek. (Default${walked!=null?', Route':''})`;
-  const late=start&&ride-t.run*1000<Date.now()?' <b class="late">Nicht mehr zu schaffen</b>':'';
-  return {time:ride+(start?-1:1)*t.easy*1000,html:`<div class="change">${text}${late}<button type="button" data-k="${esc(k)}">Laufzeiten ändern</button></div>`};
+    :`${start?'Losgehen':'Ankunft'} ${at(api)}, Gehzeit ${minutes(api)} Min.`;
+  let note='';
+  if(start&&ride-Date.now()<3*3600000){const [word,color]=assess(ride,t.easy);note=` · <b style="color:${color}">${word}</b>`}
+  return {time:ride+(start?-1:1)*t.easy*1000,html:`<div class="change">${text}${note}<button type="button" data-k="${esc(k)}">Laufzeiten ändern</button></div>`};
 }
 const opened=new Set();
 function compact(j,rides){
@@ -537,6 +643,7 @@ function compact(j,rides){
   }).join('');
 }
 function render(){
+  shown=drivable(shown);
   $('out').innerHTML=shown.map(j=>{
     const rides=j.legs.filter(isRide), a=j.legs[0], z=j.legs.at(-1);
     const d1=rides.length?door(j,'start'):null, d2=rides.length?door(j,'end'):null;
@@ -544,24 +651,33 @@ function render(){
     const head=`<div class="head"><span class="sum">${dur(from,to)} · ${hm(from)} bis ${hm(to)}</span>${rides.map(badge).join('')}${via(j,rides)}</div>`;
     if(!rides.length)return `<article>${head}<div>Nur Fußweg</div></article>`;
     const walk=x=>x.walking&&x.distance?`<div class="mute">Fußweg ${x.distance} m</div>`:'';
-    const a_=`<div class="head"><span class="sum">${dur(from,to)}</span>${via(j,rides)}</div><div>ab <b>${hm(from)}</b></div><div class="head">${rides.map(badge).join('')}</div><div>an <b>${hm(to)}</b></div>`;
+    const a_=`<div class="head"><span class="sum">${dur(from,to)}</span>${via(j,rides)}</div><div class="head">ab <b>${hm(from)}</b>${rides.map(badge).join('')}<span class="an">an <b>${hm(to)}</b></span></div>`;
     return `<article><details data-s="${esc(sig(j))}"${opened.has(sig(j))?' open':''}><summary><div class="kompakt">${a_}</div><div class="oben">${head}</div></summary>${d1?d1.html:walk(a)}<div class="big">${esc(rides[0].origin.name)}</div>
     ${rides.map((r,i)=>(i?transfer(rides[i-1],r):'')+ride(r,doorHint(j,rides,i))).join('')}
-    <div class="big">${esc(rides.at(-1).destination.name)}</div>${d2?d2.html:walk(z)}<button type="button" data-map="${shown.indexOf(j)}">Karte anzeigen</button></details></article>`;
+    <div class="big">${esc(rides.at(-1).destination.name)}</div>${d2?d2.html:walk(z)}<div class="row"><button type="button" data-map="${shown.indexOf(j)}">Karte anzeigen</button><button type="button" data-navj="${shown.indexOf(j)}">Im Navi anzeigen</button></div></details></article>`;
   }).join('')||'<p>Keine Verbindung gefunden.</p>';
 }
 
 // Abfahrtstafel
 let boardRun=0, near=null, nearBusy=false;
 // "direction" liefert nur Fahrten, die noch über diese Haltestelle fahren
+const boardWhen=()=>{
+  const day=$('bDay').value||today(), clock=$('bClock').value;
+  return clock||day!==today()?{when:new Date(day+'T'+(clock||new Date().toTimeString().slice(0,5))).toISOString()}:{};
+};
+$('bDay').onchange=$('bClock').onchange=()=>again();
 const viaParam=()=>picked.via?{direction:picked.via.id}:{};
 const again=()=>{if(near||picked.stop){$('deps').innerHTML='<p>Aktualisiere …</p>';boardRun++;board()}};
 $('refresh').onclick=again;
 $('via').addEventListener('input',()=>{if(!$('via').value)again()});
 function setNear(place){
   near=place;$('radiusBox').hidden=!place;
-  $('platBtn').hidden=!!place;$('plat').hidden=true;
+  $('platBtn').hidden=!!place;$('mapBtn').hidden=!place;$('plat').hidden=true;
   if(place){delete picked.stop;$('deps').innerHTML='<p>Suche Abfahrten in der Nähe …</p>';board()}
+}
+function depRow(d,stop){
+  const [word,color]=assess(d.when,stop.walk);
+  return `<article data-trip="${esc(d.tripId)}" data-a="${esc(d.stop?.id)}" style="color:${color}">ab ${rt(d.when,d.plannedWhen,d.delay)} · ${inTime(d.when)} | ${esc(stop.name)}<div>${badge(d)} ${esc(d.direction)}</div><div>${stop.way} m · ${minutes(stop.walk)} Min. Fußweg · <b>${word==='entspannt'?'entspannt <span style="color:#178a50">erreichbar</span>':word}</b></div></article>`;
 }
 async function nearBoard(){
   if(nearBusy)return;
@@ -571,7 +687,7 @@ async function nearBoard(){
     const radius=Number($('radius').value)||800;
     const stops=(await get('/locations/nearby',{latitude:pt.latitude,longitude:pt.longitude,distance:radius,results:12,poi:false})).filter(x=>x.distance<=radius);
     const modes=Object.fromEntries(Object.keys(MODES).map(m=>[m,!off.has(m)]));
-    const results=await Promise.allSettled(stops.map(x=>get('/stops/'+encodeURIComponent(x.id)+'/departures',{duration:45,results:15,remarks:false,...viaParam(),...modes})));
+    const results=await Promise.allSettled(stops.map(x=>get('/stops/'+encodeURIComponent(x.id)+'/departures',{duration:45,results:15,remarks:false,...viaParam(),...boardWhen(),...modes})));
     if(id!==boardRun||near!==at)return;
     const seen=new Set(), rows=[];
     results.forEach((res,i)=>{
@@ -591,15 +707,63 @@ async function nearBoard(){
       x.walk=Math.round(table?.durations?.[0]?.[i+1]??x.distance);
       x.way=Math.round(table?.distances?.[0]?.[i+1]??x.distance);
     });
-    $('deps').innerHTML=`<p class="mute">Stand ${hm(new Date())}. ${table?'Fußweg laut OpenStreetMap-Route.':'Fußweg aus der Luftlinie geschätzt.'}</p>`+(rows.slice(0,40).map(({d,stop})=>{
-      // Fußweg: Luftlinie mal 1,3 Umweg bei 1,3 m/s, also rund 1 s je Meter
-      const walk=stop.walk, ratio=(new Date(d.when)-Date.now())/1000/Math.max(walk,1);
-      const [color,hint]=ratio>=1.25?['','']:ratio>=.75?['#b08900','zügig laufen']:ratio>=.5?['#f06060','rennen']:['#a31515','nicht erreichbar'];
-      return `<article data-trip="${esc(d.tripId)}" data-a="${esc(d.stop?.id)}" style="color:${color}">ab ${rt(d.when,d.plannedWhen,d.delay)} | ${esc(stop.name)}<div>${badge(d)} ${esc(d.direction)}</div><div>${stop.way} m · ${Math.ceil(walk/60)} Min. Fußweg${hint?' · <b>'+hint+'</b>':''}</div></article>`;
-    }).join('')||'<p>Keine Abfahrten im Umkreis.</p>');
+    $('deps').innerHTML=`<p class="mute">Stand ${hm(new Date())}. ${table?'Fußweg laut OpenStreetMap-Route.':'Fußweg aus der Luftlinie geschätzt.'}</p>`+(rows.slice(0,40).map(({d,stop})=>depRow(d,stop)).join('')||'<p>Keine Abfahrten im Umkreis.</p>');
   }catch(x){if(id===boardRun)$('deps').innerHTML=`<p>${esc(x.message)}</p>`}
   finally{nearBusy=false;if(near&&(near!==at||id!==boardRun))board()}
 }
+const footPath=async(a,b)=>{
+  const x=lonlat(a), y=lonlat(b);if(!x||!y)return;
+  try{const r=await routed(`route/v1/driving/${x};${y}?overview=full&geometries=geojson`);return r.routes?.[0]?.geometry.coordinates.map(([lo,la])=>[la,lo])}catch{}
+};
+let areaMap, areaLayer, areaPath, areaStops=[], areaRun=0;
+async function openArea(){
+  const id=++areaRun, pt=near.location||near;
+  $('area').hidden=false;$('areaRadius').value=$('radius').value;$('areaList').innerHTML='<p>Suche Haltestellen …</p>';
+  if(!window.L){$('areaList').innerHTML='<p>Karte konnte nicht geladen werden.</p>';return}
+  if(!areaMap){areaMap=L.map('areaMap');L.tileLayer('https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/{z}/{y}/{x}.png',{maxZoom:18,attribution:'© basemap.de / BKG · © GeoBasis-DE'}).addTo(areaMap)}
+  areaMap.invalidateSize();areaLayer?.remove();areaPath?.remove();
+  try{
+    const radius=Number($('radius').value)||800;
+    areaStops=(await get('/locations/nearby',{latitude:pt.latitude,longitude:pt.longitude,distance:radius,results:30,poi:false})).filter(x=>x.distance<=radius);
+    if(id!==areaRun)return;
+    const at=p=>[p.latitude,p.longitude];
+    areaLayer=L.featureGroup([L.circleMarker(at(pt),{radius:9,color:'#14233b',fillColor:'#f5d000',fillOpacity:1}).bindTooltip('Start'),
+      ...areaStops.map((x,i)=>L.circleMarker(at(x.location),{radius:7,color:stopColor(x),fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(x.name)).on('click',()=>pickStop(i)))]).addTo(areaMap);
+    areaMap.fitBounds(areaLayer.getBounds(),{padding:[20,20],maxZoom:17});
+    stopList();
+  }catch(x){$('areaList').innerHTML=`<p>${esc(x.message)}</p>`}
+}
+const stopColor=x=>COLORS[['regional','express','suburban','subway','tram','bus'].find(p=>x.products?.[p])]||'#555';
+function stopList(){
+  areaPath?.remove();
+  $('areaList').innerHTML=areaStops.map((x,i)=>`<button type="button" class="pos" data-stop="${i}"><span style="color:${stopColor(x)}">●</span> ${esc(x.name)} · ${x.distance} m Luftlinie</button>`).join('')||'<p>Keine Haltestellen im Radius.</p>';
+}
+async function pickStop(i){
+  const id=++areaRun, x=areaStops[i], pt=near.location||near;
+  areaPath?.remove();
+  const back='<button type="button" data-back>← Zurück</button><h3>'+esc(x.name)+'</h3>';
+  $('areaList').innerHTML=back+'<p>Lade …</p>';
+  try{
+    const a=lonlat(pt), b=lonlat(x);
+    let way;
+    try{way=(await routed(`route/v1/driving/${a};${b}?overview=full&geometries=geojson`)).routes?.[0]}catch{}
+    const r=await get('/stops/'+encodeURIComponent(x.id)+'/departures',{duration:60,results:30,remarks:false,...boardWhen()});
+    if(id!==areaRun)return;
+    x.walk=Math.round(way?.duration??x.distance);x.way=Math.round(way?.distance??x.distance);
+    if(way){areaPath=L.polyline(way.geometry.coordinates.map(([lo,la])=>[la,lo]),{color:'#14233b',weight:4,dashArray:'2 8'}).addTo(areaMap);areaMap.fitBounds(areaPath.getBounds(),{padding:[30,30]})}
+    $('areaList').innerHTML=back+((r.departures||[]).filter(d=>d.when&&!d.cancelled).map(d=>depRow(d,x)).join('')||'<p>Keine Abfahrten in der nächsten Stunde.</p>');
+  }catch(e){if(id===areaRun)$('areaList').innerHTML=back+`<p>${esc(e.message)}</p>`}
+}
+$('mapBtn').onclick=openArea;
+$('areaClose').onclick=()=>{areaRun++;$('area').hidden=true};
+$('areaRefresh').onclick=()=>{$('radius').value=$('areaRadius').value;openArea();boardRun++;board()};
+$('areaRadius').onchange=()=>$('areaRefresh').onclick();
+$('areaList').onclick=e=>{
+  const st=e.target.closest('[data-stop]'), trip=e.target.closest('[data-trip]');
+  if(st)pickStop(+st.dataset.stop);
+  else if(e.target.hasAttribute('data-back')){areaRun++;stopList()}
+  else if(trip)openTrip(trip.dataset);
+};
 $('radius').onchange=()=>{boardRun++;board()};
 $('nearGps').onclick=async()=>{
   $('deps').innerHTML='<p>Ermittle Standort …</p>';
@@ -634,6 +798,16 @@ const spotLabel=(p,dirs)=>{
   return (p.includes('Gleis ')?p+' ':'')+'→ '+d.slice(0,3).map(tiny).join(', ')+(d.length>3?' …':'');
 };
 const MODES={suburban:'S-Bahn',subway:'U-Bahn',tram:'Tram',bus:'Bus',regional:'Regionalbahn',express:'Fernverkehr',ferry:'Fähre'};
+const routeOff=new Set((()=>{try{return JSON.parse(localStorage.getItem('routeOff'))}catch{}})()||['express']);
+const routeModes=()=>Object.fromEntries(Object.keys(MODES).map(m=>[m,!routeOff.has(m)]));
+const routeChips=()=>$('rChips').innerHTML=Object.entries(MODES).map(([k,n])=>`<button type="button" data-m="${k}" aria-pressed="${!routeOff.has(k)}">${n}</button>`).join('');
+routeChips();
+$('rFilter').onclick=()=>{$('rChips').hidden=!$('rChips').hidden;$('rFilter').setAttribute('aria-expanded',!$('rChips').hidden)};
+$('rChips').onclick=e=>{
+  const m=e.target.dataset.m;if(!m)return;
+  routeOff.has(m)?routeOff.delete(m):routeOff.add(m);routeChips();
+  try{localStorage.setItem('routeOff',JSON.stringify([...routeOff]))}catch{}
+};
 const off=new Set();
 const platSel=new Set();let platStop;
 const RANK={suburban:1,subway:2,tram:3,bus:4,regional:5,express:5};
@@ -664,7 +838,7 @@ async function board(){
   if(!stop)return;
   if(platStop!==stop.id){platStop=stop.id;platSel.clear();$('plat').innerHTML='';$('platBtn').textContent=platText();openPlat(false)}
   try{
-    const r=await get('/stops/'+encodeURIComponent(stop.id)+'/departures',{duration:60,results:80,remarks:false,...viaParam(),...Object.fromEntries(Object.keys(MODES).map(m=>[m,!off.has(m)]))});
+    const r=await get('/stops/'+encodeURIComponent(stop.id)+'/departures',{duration:60,results:80,remarks:false,...viaParam(),...boardWhen(),...Object.fromEntries(Object.keys(MODES).map(m=>[m,!off.has(m)]))});
     if(id!==boardRun)return;
     const all=r.departures||r, at=d=>canon(d.stop?.id||stop.id,pos(d,d.platform||d.plannedPlatform));
     const spots=[...new Set([...all.map(at),...platSel])].sort((a,b)=>rank(all.find(d=>at(d)===a))-rank(all.find(d=>at(d)===b))||a.localeCompare(b,'de',{numeric:true}));
@@ -675,14 +849,14 @@ async function board(){
     $('plat').innerHTML=`<button type="button" class="pos" data-p="" aria-pressed="${!platSel.size}">Alle Gleise/Masten</button>`+info_.map(x=>`<button type="button" class="pos" data-p="${esc(x.p)}" aria-pressed="${platSel.has(x.p)}">${x.lines.map(d=>badge({line:d.line})).join('')} ${esc(x.label)}</button>`).join('');
     $('platBtn').textContent=platText();
     $('deps').innerHTML=`<p class="mute">Stand ${hm(new Date())}, aktualisiert alle 30 Sek.</p>`+(all.filter(d=>!platSel.size||platSel.has(at(d))).map(d=>
-      `<article data-trip="${esc(d.tripId)}" data-a="${esc(d.stop?.id)}">${badge(d)} | ${esc(d.direction)}<div>${d.cancelled?hm(d.plannedWhen)+' <b class="late">fällt aus</b>':rt(d.when,d.plannedWhen,d.delay)}${gleis(d.platform)}</div></article>`).join('')||'<p>Keine Abfahrten in der nächsten Stunde.</p>');
+      `<article data-trip="${esc(d.tripId)}" data-a="${esc(d.stop?.id)}">${badge(d)} | ${esc(d.direction)}<div>${d.cancelled?hm(d.plannedWhen)+' <b class="late">fällt aus</b>':rt(d.when,d.plannedWhen,d.delay)+' · '+inTime(d.when)}${gleis(d.platform)}</div></article>`).join('')||'<p>Keine Abfahrten in der nächsten Stunde.</p>');
     if(platSel.size===1)showExits(all.find(d=>at(d)===[...platSel][0]),stop,id);
   }catch(x){if(id===boardRun)$('deps').innerHTML=`<p>${esc(x.message)}</p>`}
 }
 setInterval(()=>{if(!$('board').hidden&&!document.hidden)board()},30000);
 
 const panel=$('panel');
-const TABS={debug:'tabDebug',home:'tabHome',search:'tabSearch',panel:'tabTimes',board:'tabBoard'};
+const TABS={navi:'tabNavi',debug:'tabDebug',home:'tabHome',search:'tabSearch',board:'tabBoard'};
 function show(view){
   for(const [v,tab] of Object.entries(TABS)){
     $(v).hidden=v!==view;
@@ -729,7 +903,7 @@ function editor(list){
   $('editor').innerHTML=`<form class="entry" data-k="${esc(JSON.stringify(keys))}"><b>${esc(t.name)}</b>${rel}<p>${state}</p>
   ${field('easy','Entspannt laufen')}${field('brisk','Zügig laufen')}${field('run','Rennen')}<button class="go">In der App speichern</button>${old?'<button type="button" data-del>Löschen</button>':''}${codeBox(rows)}<button type="button" data-gh>Auf GitHub speichern</button></form>`;
 }
-const codeBox=rows=>`<label>Code (vor dem Speichern auf GitHub änderbar)<textarea name="code" rows="6" style="width:100%;font-size:11px">${esc0(JSON.stringify(rows,null,1))}</textarea></label>`;
+const codeBox=rows=>`<label>Code (vor dem Speichern auf GitHub änderbar)<textarea name="code" rows="6" style="width:100%;font-size:11px">${esc0(JSON.stringify(rows))}</textarea></label>`;
 // ohne Kürzen von "(Berlin)", damit der Code unverändert bleibt
 const esc0=t=>t.replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const FIELDS={easy:'entspannt',brisk:'zuegig',run:'rennen'};
@@ -750,7 +924,7 @@ panel.oninput=e=>{
   try{
     const rows=JSON.parse(f.elements.code.value);
     for(const r of rows)e.target.value?r[n]=Number(e.target.value):delete r[n];
-    f.elements.code.value=JSON.stringify(rows,null,1);
+    f.elements.code.value=JSON.stringify(rows);
   }catch{}
 };
 
@@ -856,10 +1030,10 @@ function have(){
   $('have').innerHTML=[...own,...file].join('');
 }
 function openPanel(key){
-  show('panel');$('back').hidden=true;$('editor').innerHTML='';$('st').value='';$('stHits').innerHTML='';$('adr').value='';$('adrHits').innerHTML='';delete picked.adr;delete picked.st;spots=[];sel={};stRun++;$('pick').innerHTML='';have();
-  if(key)editor(key);
+  show('debug');debugView();$('back').hidden=true;$('editor').innerHTML='';$('st').value='';$('stHits').innerHTML='';$('adr').value='';$('adrHits').innerHTML='';delete picked.adr;delete picked.st;spots=[];sel={};stRun++;$('pick').innerHTML='';have();
+  if(key){editor(key);$('editor').scrollIntoView()}
 }
-$('tabDebug').onclick=()=>{show('debug');debugView()};
+$('tabDebug').onclick=()=>openPanel();
 $('reload').onclick=()=>{fileStatus.tueren=fileStatus.ausgaenge=fileStatus.laufzeiten='';debugView();reload()};
 function previewWalk(i){
   const r=walks[i];
@@ -868,7 +1042,7 @@ function previewWalk(i){
   $('dbgOut').innerHTML=`<h3>${esc(r.station)}</h3><div>${text(r.from)} → ${text(r.to)}</div>`+
     (t?`<div class="ok">Entspannt ${t.easy} Sek.${r.entspannt?'':' (approx)'}</div><div class="mid">Zügig ${t.brisk} Sek.${r.zuegig?'':' (approx)'}</div><div class="bad">Rennen ${t.run} Sek.${r.rennen?'':' (approx)'}</div>`
       :'<p class="late">Eintrag fehlerhaft: mindestens eine Zeit muss eine Zahl über 0 sein.</p>')+
-    `<pre style="white-space:pre-wrap;font-size:11px">${esc(JSON.stringify(r,null,1))}</pre>`;
+    `<pre style="white-space:pre-wrap;font-size:11px">${esc(JSON.stringify(r))}</pre>`;
 }
 $('dbgL').onchange=e=>{$('dbgT').value=$('dbgA').value='';previewWalk(e.target.value)};
 $('dbgT').onchange=e=>{$('dbgL').value='';$('dbgA').value='';preview(rules,e.target.value)};
@@ -882,10 +1056,9 @@ $('ghSet').onclick=async()=>{
   await Promise.all([loadFile('tueren','rules',l=>rules=l),loadFile('ausgaenge','exits',l=>exits=l),loadWalks()]);debugView();have();$('ghInfo').textContent=fileStatus.laufzeiten;
 };
 $('ghForget').onclick=()=>{localStorage.removeItem('gh');$('ghInfo').textContent='Schlüssel von diesem Gerät gelöscht.'};
-$('tabTimes').onclick=()=>openPanel();
 $('tabSearch').onclick=()=>show('search');
 $('tabBoard').onclick=()=>{show('board');board()};
-$('out').onclick=e=>{const m=e.target.closest('[data-map]');if(m)return openRoute(shown[m.dataset.map]);const t=e.target.closest('[data-trip]');if(t){e.preventDefault();return openTrip(t.dataset)}const b=e.target.closest('[data-k]');if(b){openPanel(b.dataset.k);$('back').hidden=false}};
+$('out').onclick=e=>{const nj=e.target.closest('[data-navj]');if(nj)return openJourney(shown[nj.dataset.navj]);const m=e.target.closest('[data-map]');if(m)return openRoute(shown[m.dataset.map]);const t=e.target.closest('[data-trip]');if(t){e.preventDefault();return openTrip(t.dataset)}const b=e.target.closest('[data-k]');if(b){openPanel(b.dataset.k);$('back').hidden=false}};
 $('back').onclick=()=>show('search');
 panel.onclick=e=>{
   const fe=e.target.closest('[data-file]');if(fe)return fileEditor(+fe.dataset.file);
@@ -973,6 +1146,11 @@ const makeMap=()=>{
       L.tileLayer('https://sgx.geodatenzentrum.de/wmts_basemapde/tile/1.0.0/de_basemapde_web_raster_farbe/default/GLOBAL_WEBMERCATOR/{z}/{y}/{x}.png',{maxZoom:18,attribution:'© basemap.de / BKG · © GeoBasis-DE'}).addTo(map);
     }
 };
+const arrowIcon=deg=>(window.L?L.divIcon:o=>({options:o}))({className:'',iconSize:[28,28],html:`<svg width="28" height="28" viewBox="0 0 24 24" style="transform:rotate(${deg}deg)"><path d="M12 2 4 21l8-4 8 4z" fill="#f5d000" stroke="#14233b" stroke-width="2"/></svg>`});
+function heading(at,list,g){
+  const next=list[Math.min((g?.i??0)+1,list.length-1)]?.stop.location;
+  return next?Math.atan2((next.longitude-at[1])*.61,next.latitude-at[0])*180/Math.PI:0;
+}
 const ll=o=>[o.stop.location.latitude,o.stop.location.longitude];
 function position(t,list){
   const c=t.currentLocation, now=Date.now();
@@ -998,7 +1176,7 @@ function position(t,list){
 }
 async function openTrip({trip,a,z},update){
   const id=++tripRun;
-  shownTrip={trip,a,z};
+  shownTrip={trip,a,z};$('toNavi').hidden=false;
   if(!update){$('trip').hidden=false;$('stops').innerHTML='<p>Lade Fahrt …</p>';layer?.remove();car?.remove()}
   try{
     const r=await get('/trips/'+encodeURIComponent(trip),{stopovers:true,polyline:true,remarks:false});
@@ -1020,18 +1198,19 @@ async function openTrip({trip,a,z},update){
     const path=t.polyline?.features?.map(f=>[f.geometry.coordinates[1],f.geometry.coordinates[0]]);
     const color=COLORS[t.line?.product]||'#555';
     car?.remove();
-    car=p.at&&L.circleMarker(p.at,{radius:10,color:'#14233b',weight:3,fillColor:'#f5d000',fillOpacity:1}).bindTooltip(esc(p.note)).addTo(map);
+    car=p.at&&L.marker(p.at,{icon:arrowIcon(heading(p.at,list,g))}).bindTooltip(esc(p.note)).addTo(map);
     if(update)return;
     layer?.remove();
     layer=L.featureGroup([L.polyline(path?.length?path:pts,{color,weight:5}),
       ...located.map(o=>L.circleMarker(ll(o),{radius:o.stop.id===a||o.stop.id===z?8:4,color,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(o.stop.name)))]).addTo(map);
-    car?.bringToFront();
     if(pts.length)map.fitBounds(layer.getBounds(),{padding:[15,15]});
   }catch(x){if(id===tripRun&&!update)$('stops').innerHTML=`<p>${esc(x.message)}</p>`}
 }
 setInterval(()=>{if(!$('trip').hidden&&!document.hidden&&shownTrip)openTrip(shownTrip,true)},5000);
+let lastRoute;
 function openRoute(j){
-  tripRun++;shownTrip=null;$('trip').hidden=false;
+  lastRoute=j;
+  tripRun++;shownTrip=null;$('trip').hidden=false;$('toNavi').hidden=true;
   $('stops').innerHTML='<h3>Gesamtverbindung</h3>'+j.legs.map(l=>isRide(l)
     ?`<div class="stop">${badge(l)} ${hm(l.departure||l.plannedDeparture)} ${esc(l.origin.name)}<br>${hm(l.arrival||l.plannedArrival)} ${esc(l.destination.name)}</div>`
     :l.distance?`<div class="mute">Fußweg ${l.distance} m</div>`:'').join('');
@@ -1043,12 +1222,279 @@ function openRoute(j){
     let pts=l.polyline?.features?.map(f=>[f.geometry.coordinates[1],f.geometry.coordinates[0]]);
     if(!pts?.length)pts=(l.stopovers?.map(o=>ends(o.stop))||[ends(l.origin),ends(l.destination)]).filter(Boolean);
     const ride=isRide(l), color=ride?COLORS[l.line.product]||'#555':'#555';
-    parts.push(L.polyline(pts,{color,weight:5,dashArray:ride?null:'2 9'}));
+    const path=L.polyline(pts,{color,weight:5,dashArray:ride?null:'2 9'});
+    parts.push(path);
+    if(ride&&l.tripId)path.on('click',()=>openTrip({trip:l.tripId,a:l.origin.id,z:l.destination.id}));
+    if(!ride)footPath(l.origin,l.destination).then(c=>{if(c)path.setLatLngs(c)});
     for(const p of [l.origin,l.destination])if(ends(p))parts.push(L.circleMarker(ends(p),{radius:6,color,fillColor:'#fff',fillOpacity:1}).bindTooltip(esc(p.name||p.address)));
   }
   layer=L.featureGroup(parts).addTo(map);
   if(parts.length)map.fitBounds(layer.getBounds(),{padding:[15,15]});
+  routeCar(j);
 }
+// Navigation: Ziel oben, Start unten
+let navi=null, journey=null, naviRun=0, naviStack=[];
+const when_=v=>v?new Date(v).getTime():NaN;
+const bar=open=>{$('naviBar').hidden=!open;$('naviFind').hidden=open;$('naviList').hidden=open;$('naviBox').hidden=!open;$('naviWrap').hidden=!open};
+function remember(){
+  const view=Object.keys(TABS).find(v=>!$(v).hidden);
+  naviStack.push({view,navi:navi&&{trip:navi.trip,stopId:navi.stopId},overlay:!$('trip').hidden&&shownTrip,route:!$('trip').hidden&&!shownTrip&&lastRoute});
+}
+function naviHome(){navi=journey=null;naviRun++;bar(false)}
+function naviBack(){
+  const p=naviStack.pop();
+  if(!p)return naviHome();
+  show(p.view);
+  if(p.view==='navi')return p.navi?openNavi(p.navi.trip,p.navi.stopId,false,true):naviHome();
+  naviHome();
+  if(p.overlay)openTrip(p.overlay);else if(p.route)openRoute(p.route);
+}
+function enter(){show('navi');$('trip').hidden=true;$('area').hidden=true;tripRun++;shownTrip=null;bar(true)}
+async function naviDeps(stop){
+  naviHome();
+  $('naviList').innerHTML='<p>Lade Abfahrten …</p>';
+  try{
+    const r=await get('/stops/'+encodeURIComponent(stop.id)+'/departures',{duration:60,results:30,remarks:false});
+    $('naviList').innerHTML=(r.departures||[]).filter(d=>!d.cancelled).map(d=>`<article data-trip="${esc(d.tripId)}" data-a="${esc(d.stop?.id)}">${badge({line:d.line})} ${esc(d.direction)}<div>${rt(d.when,d.plannedWhen,d.delay)} · ${inTime(d.when)}</div></article>`).join('')||'<p>Keine Abfahrten.</p>';
+  }catch(x){$('naviList').innerHTML=`<p>${esc(x.message)}</p>`}
+}
+$('naviList').onclick=e=>{const t=e.target.closest('[data-trip]');if(t)openNavi(t.dataset.trip,t.dataset.a)};
+function naviTime(o){
+  const past=when_(o.departure||o.plannedDeparture)<Date.now();
+  return past||!o.plannedArrival?'ab '+rt(o.departure,o.plannedDeparture,o.departureDelay):'an '+rt(o.arrival,o.plannedArrival,o.arrivalDelay);
+}
+// Index des letzten Halts und Anteil bis zum nächsten
+function naviPos(list,c){
+  if(c){
+    let best;
+    for(let i=0;i<list.length-1;i++){
+      const a=ll(list[i]), b=ll(list[i+1]), dx=b[0]-a[0], dy=(b[1]-a[1])*.61;
+      const px=c.latitude-a[0], py=(c.longitude-a[1])*.61;
+      const f=Math.max(0,Math.min(1,(px*dx+py*dy)/(dx*dx+dy*dy||1))), d=Math.hypot(px-f*dx,py-f*dy);
+      if(!best||d<best.d)best={i,f,d};
+    }
+    if(best)return best;
+  }
+  const now=Date.now();
+  for(let i=list.length-2;i>=0;i--){
+    const dep=when_(list[i].departure||list[i].plannedDeparture), arrive=when_(list[i+1].arrival||list[i+1].plannedArrival);
+    if(now>=dep)return {i,f:Math.min(1,(now-dep)/Math.max(arrive-dep,1))};
+  }
+  return {i:0,f:0};
+}
+function perspective(){
+  const box=$('naviBox'), top=box.getBoundingClientRect().top, h=box.clientHeight||1;
+  for(const r of box.querySelectorAll('.nrow')){
+    const f=Math.max(0,Math.min(1,(r.getBoundingClientRect().top-top)/h));
+    r.style.setProperty('--w',(5+22*f)+'px');
+    r.firstElementChild.style.transform=`scale(${.72+.28*f})`;
+  }
+}
+function placeArrow(){
+  if(!navi)return;
+  const p=naviPos(navi.list,navi.current), rows=$('naviBox').querySelectorAll('.nrow'), n=navi.list.length;
+  const a=rows[n-1-p.i], b=rows[n-2-p.i];if(!a||!$('nArrow'))return;
+  const y=a.offsetTop+16, z=b?b.offsetTop+16:y;
+  $('nArrow').style.top=(y+(z-y)*p.f)+'px';
+}
+const toPos=()=>{
+  const el=$('nArrow')||$('naviBox').querySelector('[data-now]');
+  if(el)$('naviBox').scrollTop=el.offsetTop-$('naviBox').clientHeight/2;
+};
+async function transfers(o,trip,line){
+  const at=o.arrival||o.plannedArrival||o.departure||o.plannedDeparture;
+  try{
+    const r=await get('/stops/'+encodeURIComponent(o.stop.id)+'/departures',{when:at,duration:20,results:25,remarks:false});
+    const seen=new Set();
+    return (r.departures||[]).filter(d=>d.when&&!d.cancelled&&d.tripId!==trip&&d.line.name!==line&&!seen.has(d.line.name+d.direction)&&seen.add(d.line.name+d.direction))
+      .map(d=>`<span>${badge(d)} ${esc(tiny(d.direction))} ${Math.max(0,Math.round((when_(d.when)-when_(at))/60000))} min</span>`).join('');
+  }catch{return ''}
+}
+async function openNavi(trip,stopId,update,back){
+  if(!update&&!back)remember();
+  const id=update?naviRun:++naviRun;
+  if(!update){journey=null;navi=null;enter();$('naviHead').textContent='';$('naviBox').innerHTML='<p>Lade Fahrt …</p>'}
+  try{
+    const r=await get('/trips/'+encodeURIComponent(trip),{stopovers:true,remarks:false});
+    if(id!==naviRun)return;
+    const t=r.trip||r, list=(t.stopovers||[]).filter(o=>!o.cancelled&&o.stop.location);
+    if(update){
+      if(!navi||list.length!==navi.list.length)return;
+      navi.list=list;navi.current=t.currentLocation;
+      $('naviBox').querySelectorAll('.nrow').forEach(row=>row.querySelector('.ntime').innerHTML=naviTime(list[+row.dataset.i]));
+      return placeArrow();
+    }
+    // erst alle Umstiege laden, damit beim Scrollen nichts springt
+    const xf=[];let next=0,done=0;
+    await Promise.all(Array.from({length:4},async()=>{
+      while(next<list.length&&id===naviRun){
+        const i=next++;xf[i]=await transfers(list[i],trip,t.line?.name);
+        if(id===naviRun)$('naviBox').innerHTML=`<p>Lade Umstiege ${++done}/${list.length} …</p>`;
+      }
+    }));
+    if(id!==naviRun)return;
+    navi={trip,stopId,list,current:t.currentLocation};
+    const color=COLORS[t.line?.product]||'#555';
+    $('naviHead').innerHTML=`${badge({line:t.line})} nach ${esc(t.direction)}`;
+    $('naviBox').innerHTML=list.map((o,i)=>`<div class="nrow${i===list.length-1?' end':''}${i?'':' begin'}" data-stop="${esc0(o.stop.id)}" data-name="${esc0(o.stop.name)}" data-at="${o.arrival||o.plannedArrival||o.departure||o.plannedDeparture||''}" data-i="${i}" style="--c:${color}"><div class="nbody"><b>${esc(o.stop.name)}</b> <span class="ntime">${naviTime(o)}</span><div class="nxf">${xf[i]}</div></div></div>`).reverse().join('')+
+      `<div id="nArrow" role="img" aria-label="Fahrzeugposition"><svg width="34" height="34" viewBox="0 0 24 24"><path d="M12 2 4 21l8-4 8 4z" fill="#f5d000" stroke="#14233b" stroke-width="2"/></svg></div>`;
+    const mid=[...$('naviBox').querySelectorAll('.nrow')].find(x=>list[+x.dataset.i].stop.id===stopId);
+    if(mid)$('naviBox').scrollTop=mid.offsetTop-$('naviBox').clientHeight/2+mid.offsetHeight/2;
+    perspective();placeArrow();
+  }catch(x){if(id===naviRun&&!update)$('naviBox').innerHTML=`<p>${esc(x.message)}</p>`}
+}
+
+// Gesamtverbindung
+const tag=(q)=>{const [word,color]=q>=1.1?['entspannt','#178a50']:q>=.75?['zügig laufen','#b08900']:q>=.5?['rennen','#f06060']:q>=.4?['sprinten','#e02020']:['nicht erreichbar','#991515'];return `<b style="color:${color}">${word}</b>`};
+const dep=l=>l.departure||l.plannedDeparture, arrv=l=>l.arrival||l.plannedArrival;
+function walkInfo(legs,start){
+  if(!legs.length)return '';
+  const a=legs[0].origin, z=legs.at(-1).destination;
+  const sec=route(a,z)??Math.round(legs.reduce((n,l)=>n+(when_(arrv(l))-when_(dep(l))||0),0)/1000);
+  const m=legs.reduce((n,l)=>n+(l.distance||0),0);
+  return {sec,text:`Fußweg ${m?m+' m · ':''}${minutes(sec)} Min.`,from:a.name||a.address};
+}
+const pAttr=(i,n)=>` data-p="${i}:${n}"`;
+function connect(p,n){
+  const key=keyOf(p,n);fileTimes[key]=walkTransfer(p,n);
+  const t=mine(key), api=apiWalk[key], have=(when_(dep(n))-when_(arrv(p)))/1000;
+  const word=t?(have>=t.easy?tag(2):have>=t.brisk?tag(1):have>=t.run?tag(.6):tag(0)):api?tag(have/api):'';
+  return `Umstieg ${Math.round(have/60)} Min. ${word}`;
+}
+function drawJourney(){
+  const j=journey, rides=j.legs.filter(isRide), now=Date.now();
+  if(!rides.length){$('naviBox').innerHTML='<p>Nur Fußweg.</p>';return}
+  const stopAttr=(stop,at)=>stop?.id?`data-stop="${esc0(stop.id)}" data-name="${esc0(stop.name||'')}" data-at="${at||''}"`:'';
+  const rows=[], row=(cls,color,html,extra='')=>rows.push(`<div class="nrow ${cls}" style="--c:${color}" ${extra}><div class="nbody">${html}</div></div>`);
+  const first=walkInfo(j.legs.slice(0,j.legs.indexOf(rides[0])),true), last=walkInfo(j.legs.slice(j.legs.indexOf(rides.at(-1))+1));
+  let action;
+  if(first){
+    const leave=when_(dep(rides[0]));
+    row('walk','#777',`<b>${esc(first.from)}</b><div>${first.text} ${leave>now?tag((leave-now)/1000/Math.max(first.sec,1)):''}</div>`);
+  }
+  rides.forEach((l,i)=>{
+    const color=COLORS[l.line.product]||'#555', all=l.stopovers||[], stops=all.slice(1,-1).filter(o=>!o.cancelled), pic=doorHint(j,rides,i), next=rides[i+1];
+    if(!action&&when_(arrv(l))>now){
+      const on=when_(dep(l))>now, ride=on?l:next;
+      const gl=ride&&['suburban','regional','express'].includes(ride.line.product)&&ride.departurePlatform?' · Gleis '+esc(ride.departurePlatform):'';
+      const info=ride?`${badge(ride)} ${esc(ride.direction)}${gl}`:'';
+      action={i,html:on?`Einstieg in ${esc(l.origin.name)}, ${inTime(dep(l))}<div>${info}</div>`
+        :`${next?'Umstieg':'Ausstieg'} in ${esc(l.destination.name)}, ${inTime(arrv(l))}${next?`<div>→ ${info}</div>`:''}`};
+    }
+    row('begin',color,`<b>${esc(l.origin.name)}</b> ab ${rt(l.departure,l.plannedDeparture,l.departureDelay)}<div>${badge(l)} ${esc(l.direction)}</div>`,
+      pAttr(i,0)+' '+stopAttr(l.origin,all[0]?.arrival||dep(l))+(action?.i===i?' data-now':''));
+    if(pic&&doorHint(j,rides,i,true))row('pic',color,pic);
+    for(const o of stops){
+      const n=stopsOf(l).indexOf(o);
+      const late=o.arrivalDelay, m=Math.round(late/60);
+      row('small',color,`${esc(o.stop.name)} ${hm(o.arrival||o.plannedArrival)}${late==null?'':` <span class="${m>0?'late':'ok'}">${m>0?'+'+m:m<0?m:'±0'}</span>`}`,pAttr(i,n)+' '+stopAttr(o.stop,o.arrival||o.plannedArrival));
+    }
+    row('end',color,`<b>${esc(l.destination.name)}</b> an ${rt(l.arrival,l.plannedArrival,l.arrivalDelay)}${pic}`,pAttr(i,stopsOf(l).length-1)+' '+stopAttr(l.destination,arrv(l)));
+    if(next)row('gap','transparent',connect(l,next));
+  });
+  if(last)row('info','#777',`${last.text}<div><b>${esc(j.legs.at(-1).destination.name||j.legs.at(-1).destination.address)}</b></div>`);
+  $('naviHead').innerHTML=action?action.html:'Ziel erreicht';
+  const top=$('naviBox').scrollTop;
+  $('naviBox').innerHTML=rows.reverse().join('')+`<div id="nArrow" role="img" aria-label="Fahrzeugposition">${arrowIcon(0).options.html}</div>`;
+  $('naviBox').scrollTop=top;perspective();journeyArrow();
+}
+const stopsOf=l=>(l.stopovers||[]).filter(o=>!o.cancelled);
+function rideNow(j){
+  const rides=j.legs.filter(isRide), i=rides.findIndex(l=>when_(arrv(l))>Date.now());
+  return i<0?null:{i,l:rides[i],moving:when_(dep(rides[i]))<=Date.now()};
+}
+function journeyArrow(){
+  const now=journey&&rideNow(journey), arrow=$('nArrow');if(!arrow)return;
+  const list=now?stopsOf(now.l):[], p=now?.moving&&list.length>1?naviPos(list):{i:0,f:0};
+  const i=now?now.i:journey.legs.filter(isRide).length-1;
+  const at=n=>$('naviBox').querySelector(`[data-p="${i}:${n}"]`);
+  const a=at(now?p.i:stopsOf(journey.legs.filter(isRide)[i]).length-1), b=now&&at(p.i+1);
+  if(!a)return;
+  const y=a.offsetTop+(p.i||!now?a.offsetHeight/2:16), z=b?b.offsetTop+b.offsetHeight/2:y;
+  arrow.style.top=(y+(z-y)*p.f)+'px';
+}
+// Positionspfeil auf der Gesamtkarte
+function routeCar(j){
+  car?.remove();
+  const now=rideNow(j);if(!now||!map||(now.i===0&&!now.moving))return;
+  const list=stopsOf(now.l).filter(o=>o.stop.location);if(!list.length)return;
+  const at=(now.moving&&position({currentLocation:now.l.currentLocation},list).at)||ll(list[0]);
+  car=L.marker(at,{icon:arrowIcon(heading(at,list,progress(list)))}).addTo(map);
+}
+setInterval(()=>{if(!$('trip').hidden&&!shownTrip&&lastRoute&&!document.hidden)routeCar(lastRoute)},5000);
+function openJourney(j){
+  remember();naviRun++;navi=null;journey=structuredClone(j);enter();
+  $('naviBox').innerHTML='';drawJourney();toPos();refreshJourney();
+}
+let fresh=0;
+async function enrich(list){
+  const rides=list.flatMap(j=>j.legs.filter(isRide)), ids=[...new Set(rides.map(l=>l.tripId))], trips=new Map();
+  let next=0;
+  await Promise.all(Array.from({length:4},async()=>{
+    while(next<ids.length){
+      const id=ids[next++];
+      try{const r=await get('/trips/'+encodeURIComponent(id),{stopovers:true,remarks:false});trips.set(id,r.trip||r)}catch{}
+    }
+  }));
+  for(const l of rides){
+    const t=trips.get(l.tripId), st=t?.stopovers;if(!st)continue;
+    const same=s_=>o=>o.stop.id===s_.id||o.stop.name===s_.name;
+    const at_=(o,key,v)=>o[key]&&v&&new Date(o[key]).getTime()===new Date(v).getTime();
+    let i=st.findIndex(o=>same(l.origin)(o)&&at_(o,'plannedDeparture',l.plannedDeparture));
+    if(i<0)i=st.findIndex(same(l.origin));
+    let k=st.findIndex((o,n)=>n>i&&same(l.destination)(o)&&at_(o,'plannedArrival',l.plannedArrival));
+    if(k<0)k=st.findIndex((o,n)=>n>i&&same(l.destination)(o));
+    const set=(o,part,plan)=>{
+      const d=o[part+'Delay'];if(d==null||!o[plan])return;
+      l[part]=new Date(new Date(o[plan]).getTime()+d*1000).toISOString();l[part+'Delay']=d;
+    };
+    if(i>=0)set(st[i],'departure','plannedDeparture');
+    if(k>=0)set(st[k],'arrival','plannedArrival');
+    if(i>=0&&k>=0)l.stopovers=st.slice(i,k+1);
+    l.currentLocation=t.currentLocation;
+  }
+  for(const j of list){
+    const first=j.legs.findIndex(isRide);if(first<0)continue;
+    const span=w=>Math.max(0,new Date(w.arrival||w.plannedArrival)-new Date(w.departure||w.plannedDeparture))||0;
+    const put=(w,from)=>{const d=span(w);w.departure=new Date(from).toISOString();w.arrival=new Date(from+d).toISOString()};
+    let t_;
+    for(let i=first-1,end=new Date(j.legs[first].departure||j.legs[first].plannedDeparture).getTime();i>=0;i--){const d=span(j.legs[i]);put(j.legs[i],end-d);end-=d}
+    for(const w of j.legs.slice(first)){
+      if(isRide(w))t_=new Date(w.arrival||w.plannedArrival).getTime();
+      else{put(w,t_);t_+=span(w)}
+    }
+  }
+}
+async function refreshJourney(){
+  const j=journey;if(!j)return;
+  fresh=Date.now();await enrich([j]);
+  if(journey===j)drawJourney();
+}
+$('navi').addEventListener('click',e=>{
+  const act=e.target.closest('[data-nb]')?.dataset.nb, t=e.target.closest('#naviBox [data-trip]');
+  if(t)return openTrip(t.dataset);
+  const stopRow=e.target.closest('#naviBox [data-stop]');
+  if(stopRow)return openBoardAt(stopRow.dataset);
+  if(act==='back')naviBack();
+  if(act==='find'){naviStack=[];naviHome()}
+  if(act==='pos')toPos();
+  if(act==='map'){if(journey)openRoute(journey);else if(navi)openTrip({trip:navi.trip,a:navi.stopId})}
+});
+function openBoardAt({stop,name,at}){
+  picked.stop={type:'stop',id:stop,name};$('stop').value=short(name);$('stopHits').innerHTML='';
+  const d=at?new Date(at):new Date();
+  $('bDay').value=d.toLocaleDateString('sv-SE');$('bClock').value=d.toTimeString().slice(0,5);
+  setNear(null);show('board');$('deps').innerHTML='<p>Lade Abfahrten …</p>';boardRun++;board();
+}
+$('naviBox').onscroll=()=>requestAnimationFrame(perspective);
+setInterval(()=>{
+  if($('navi').hidden||document.hidden)return;
+  if(navi)openNavi(navi.trip,navi.stopId,true);
+  if(journey){Date.now()-fresh>60000?refreshJourney():drawJourney()}
+},5000);
+$('tabNavi').onclick=()=>{show('navi');if(navi||journey){perspective();placeArrow()}};
+$('stops').onclick=e=>{const t=e.target.closest('[data-trip]');if(t)openTrip(t.dataset)};
+$('toNavi').onclick=()=>{if(shownTrip)openNavi(shownTrip.trip,shownTrip.a)};
 $('close').onclick=()=>{tripRun++;shownTrip=null;$('trip').hidden=true};
 let tiles=(read('tiles')||[]).filter(Boolean), first=null, editing=false, slot=null;
 function drawTiles(){
@@ -1094,7 +1540,7 @@ function go(a,b){
   }
   first=null;drawTiles();
   $('mode').value='departure';$('day').value=today();$('clock').value='';
-  show('search');
+  show('search');$('searchBox').open=true;
   if(a&&b)$('f').requestSubmit();else{shown=[];$('out').innerHTML='';$(a?'to':'from').focus()}
 }
 const placeOf=async n=>n==='here'?await here():n==='search'?null:tiles[n].place;
@@ -1118,10 +1564,17 @@ $('tileForm').onsubmit=e=>{
   storeTiles();closeForm();
 };
 $('tDel').onclick=()=>{tiles.splice(slot,1);storeTiles();closeForm()};
+function moveTile(step){
+  const to=slot+step;
+  if(!tiles[slot]||to<0||to>=tiles.length)return;
+  [tiles[slot],tiles[to]]=[tiles[to],tiles[slot]];slot=to;storeTiles();drawTiles();
+}
+$('tUp').onclick=()=>moveTile(-1);$('tDown').onclick=()=>moveTile(1);
 $('tabHome').onclick=()=>show('home');
 drawTiles();
 const today=()=>new Date().toLocaleDateString('sv-SE');
 $('day').value=today();
+$('bDay').value=today();
 const dur=(a,z)=>{
   const m=Math.round((new Date(z)-new Date(a))/60000);
   return m<60?m+' Min.':Math.floor(m/60)+':'+String(m%60).padStart(2,'0')+' h';
@@ -1137,16 +1590,23 @@ $('f').onsubmit=async e=>{
   const when=clock?day+'T'+clock:day!==today()?day+'T'+new Date().toTimeString().slice(0,5):'';
   if(mode==='arrival'&&!clock){say('Bitte eine Ankunftszeit wählen.');return}
   try{
-    const params={...place('from',picked.from),...place('to',to),results:6,transferTime:0,walkingSpeed:'fast',remarks:false,polylines:true,stopovers:true};
+    const params={...place('from',picked.from),...place('to',to),results:8,...routeModes(),...(picked.rvia?{via:picked.rvia.id}:{}),transferTime:0,walkingSpeed:'fast',remarks:false,polylines:true,stopovers:true};
     if(when)params[mode]=new Date(when).toISOString();
     const {journeys=[]}=await get('/journeys',params);
     if(id!==runId)return;
-    learn(journeys);shown=drivable(journeys);render();
+    const six=drivable(journeys).slice(0,6);learn(journeys);shown=six;render();
     if(mode==='departure'){
       $('out').insertAdjacentHTML('afterbegin','<p class="mute">Prüfe knappere Anschlüsse …</p>');
-      const all=await tighter(journeys,to);
+      await enrich(six);if(id!==runId)return;render();
+      const all=await tighter(six,to);await enrich(all);
       if(id!==runId)return;
-      shown=all;render();
+      shown=all;
+      if(picked.rvia){
+        const v=picked.rvia, passes=j=>j.legs.some(l=>l.destination.id===v.id||l.stopovers?.some(o=>o.stop.id===v.id));
+        const change=j=>j.legs.filter(isRide).slice(0,-1).some(l=>inName(l.destination.name,v.name));
+        const at=all.filter(change);shown=at.length?at:all.filter(passes);
+      }
+      render();
     }
     $('out').insertAdjacentHTML('afterbegin',`<p class="mute">Stand ${hm(new Date())}. Zum Aktualisieren neu suchen.</p>`);
   }catch(x){if(id===runId)say(x.message+'. Bitte noch einmal versuchen.')}
