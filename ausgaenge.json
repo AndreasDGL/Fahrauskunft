@@ -23,5 +23,6 @@
   {"station":"Kochstraße/Checkpoint Charlie","from":"U6 U-Bahn Gleis 2","exits":[{"door":1,"lines":["Bus M29"],"label":"Kochstraße, Checkpoint Charlie"},{"door":18,"label":"Puttkamerstr. Friedrichstr."}]},
   {"station":"Unter den Linden","from":"U6 U-Bahn Gleis 1","exits":[{"door":17,"lines":["U5","Bus 147","Bus 300","Bus 100"],"label":"Unter den Linden, Friedrichstr."},{"door":1,"label":"Behrenstr., Friedrichstr."}]},
   {"station":"Unter den Linden","from":"U6 U-Bahn Gleis 2","exits":[{"door":2,"lines":["U5","Bus 147","Bus 300","Bus 100"],"label":"Unter den Linden, Friedrichstr."},{"door":18,"label":"Behrenstr., Friedrichstr."}]},
-  {"station":"Attilastr.","exits":[{"door":1,"lines":["Bus 184","Bus 282"],"label":"Attilastr., Steglitzer D., Ringstr."}],"from":"S-Bahn 1"}
+  {"station":"Attilastr.","exits":[{"door":1,"lines":["Bus 184","Bus 282"],"label":"Attilastr., Steglitzer D., Ringstr."}],"from":"S-Bahn 1"},
+  {"station":"Attilastr.","exits":[{"door":24,"lines":["Bus 184","Bus 282"],"label":"Attilastr., Steglitzer D., Ringstr."}],"from":"S-Bahn 2"}
 ]
