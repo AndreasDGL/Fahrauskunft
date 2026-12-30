@@ -109,10 +109,11 @@ body{min-height:0;height:100vh;height:100dvh;overflow:hidden}
 @keyframes flow{from{top:100%}to{top:-5%}}
 @media(prefers-reduced-motion:reduce){#naviFlow{display:none}}
 #home{display:flex;flex-direction:column}#home>*{flex:none}#version{margin-top:auto;align-self:flex-end;font-size:9px;color:var(--mute)}
+.head.one{flex-wrap:nowrap}.head.one>*{flex:none;white-space:nowrap}.head.one>.tabgap{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}#app .go_{font-size:12px;font-weight:600}
 </style></head><body>
 <div id="app">
 <section id="home"><p id="hint">Erst den Start, dann das Ziel antippen.</p><div id="tiles"></div><button type="button" id="edit" aria-pressed="false">Kacheln bearbeiten</button><button type="button" id="addTile" hidden></button>
-<form id="tileForm" hidden><input id="tIcon" placeholder="Zeichen, z. B. 🏠" maxlength="4" aria-label="Zeichen"><input id="tName" placeholder="Name" aria-label="Name"><input id="tile" placeholder="Haltestelle oder Adresse" autocomplete="off" aria-label="Haltestelle oder Adresse"><div class="hits" id="tileHits"></div><button class="go">Kachel speichern</button><div class="row"><button type="button" id="tUp">← nach vorne</button><button type="button" id="tDown">nach hinten →</button></div><button type="button" id="tDel">Kachel löschen</button></form><div id="version">alpha0.0.41</div></section>
+<form id="tileForm" hidden><input id="tIcon" placeholder="Zeichen, z. B. 🏠" maxlength="4" aria-label="Zeichen"><input id="tName" placeholder="Name" aria-label="Name"><input id="tile" placeholder="Haltestelle oder Adresse" autocomplete="off" aria-label="Haltestelle oder Adresse"><div class="hits" id="tileHits"></div><button class="go">Kachel speichern</button><div class="row"><button type="button" id="tUp">← nach vorne</button><button type="button" id="tDown">nach hinten →</button></div><button type="button" id="tDel">Kachel löschen</button></form><div id="version">alpha0.0.43</div></section>
 <div id="search" hidden>
 <details id="searchBox" open><summary>Suche</summary><form id="f">
 <div class="row"><div style="flex:1;min-width:0">
@@ -633,7 +634,7 @@ function door(j,side){
     :`${start?'Losgehen':'Ankunft'} ${at(api)}, Gehzeit ${minutes(api)} Min.`;
   let note='';
   if(start&&ride-Date.now()<3*3600000){const [word,color]=assess(ride,t.easy);note=` · <b style="color:${color}">${word}</b>`}
-  return {time:ride+(start?-1:1)*t.easy*1000,html:`<div class="change">${text}${note}<button type="button" data-k="${esc(k)}">Laufzeiten ändern</button></div>`};
+  return {ride,walk:t.easy,time:ride+(start?-1:1)*t.easy*1000,html:`<div class="change">${text}${note}<button type="button" data-k="${esc(k)}">Laufzeiten ändern</button></div>`};
 }
 const opened=new Set();
 function compact(j,rides){
@@ -652,7 +653,7 @@ function render(){
     const head=`<div class="head"><span class="sum">${dur(from,to)} · ${hm(from)} bis ${hm(to)}</span>${rides.map(badge).join('')}${via(j,rides)}</div>`;
     if(!rides.length)return `<article>${head}<div>Nur Fußweg</div></article>`;
     const walk=x=>x.walking&&x.distance?`<div class="mute">Fußweg ${x.distance} m</div>`:'';
-    const a_=`<div class="head"><b data-in="${new Date(from).toISOString()}">${inTime(from)||'abgefahren'}</b><span class="an">${via(j,rides)} <span class="sum">${dur(from,to)}</span></span></div><div class="head"><span><b>${hm(from)}</b> ab</span>${rides.map(badge).join('')}<span class="an">an <b>${hm(to)}</b></span></div>`;
+    const a_=`<div class="head one"><span class="sum">${dur(from,to)}</span><span class="tabgap">${rides.length>1?via(j,rides):'direkt'}</span>${d1?goHint(d1.ride,d1.walk):''}</div><div class="head"><span><b>${hm(from)}</b> ab</span>${rides.map(badge).join('')}<span class="an">an <b>${hm(to)}</b></span></div>`;
     return `<article><details data-s="${esc(sig(j))}"${opened.has(sig(j))?' open':''}><summary><div class="kompakt">${a_}</div><div class="oben">${head}</div></summary>${d1?d1.html:walk(a)}<div class="big">${esc(rides[0].origin.name)}</div>
     ${rides.map((r,i)=>(i?transfer(rides[i-1],r):'')+ride(r,doorHint(j,rides,i))).join('')}
     <div class="big">${esc(rides.at(-1).destination.name)}</div>${d2?d2.html:walk(z)}<div class="row"><button type="button" data-map="${shown.indexOf(j)}">Karte anzeigen</button><button type="button" data-navj="${shown.indexOf(j)}">Im Navi anzeigen</button></div></details></article>`;
@@ -1431,7 +1432,17 @@ function routeCar(j){
   car=L.marker(at,{icon:arrowIcon(heading(at,list,progress(list)))}).addTo(map);
 }
 setInterval(()=>{if(!$('trip').hidden&&!shownTrip&&lastRoute&&!document.hidden)routeCar(lastRoute)},5000);
-setInterval(()=>{for(const el of $('out').querySelectorAll('[data-in]'))el.textContent=inTime(el.dataset.in)||'abgefahren'},15000);
+setInterval(()=>{for(const el of $('out').querySelectorAll('[data-go]')){const [text,color]=goText(...el.dataset.go.split('|').map(Number));el.textContent=text;el.style.color=color}},15000);
+// wann man an der Haustür los muss: verfügbare Zeit im Verhältnis zur Gehzeit
+function goText(ride,walk){
+  const q=(ride-Date.now())/1000/Math.max(walk,1);
+  if(q>1.2){const t=inTime(ride-walk*1000);return [(t||'jetzt')+' loslaufen','']}
+  return q>=1?['jetzt loslaufen','#178a50']:q>=.75?['jetzt zügig loslaufen','#b08900']:q>=.5?['jetzt losrennen','#f06060']:q>=.4?['jetzt lossprinten','#e02020']:['nicht erreichbar','#888'];
+}
+function goHint(ride,walk){
+  const [text,color]=goText(ride,walk);
+  return `<span class="an go_" data-go="${ride}|${walk}" style="color:${color}">${text}</span>`;
+}
 function openJourney(j){
   remember();naviRun++;navi=null;journey=structuredClone(j);enter();
   $('naviBox').innerHTML='';drawJourney();$('naviFlow').hidden=false;toPos();refreshJourney();
@@ -1600,11 +1611,11 @@ $('f').onsubmit=async e=>{
   const when=clock?day+'T'+clock:day!==today()?day+'T'+new Date().toTimeString().slice(0,5):'';
   if(mode==='arrival'&&!clock){say('Bitte eine Ankunftszeit wählen.');return}
   try{
-    const params={...place('from',picked.from),...place('to',to),results:8,...routeModes(),...(picked.rvia?{via:picked.rvia.id}:{}),transferTime:0,walkingSpeed:'fast',remarks:false,polylines:true,stopovers:true};
+    const params={...place('from',picked.from),...place('to',to),results:10,...routeModes(),...(picked.rvia?{via:picked.rvia.id}:{}),transferTime:0,walkingSpeed:'fast',remarks:false,polylines:true,stopovers:true};
     if(when)params[mode]=new Date(when).toISOString();
     const {journeys=[]}=await get('/journeys',params);
     if(id!==runId)return;
-    const six=drivable(journeys).slice(0,6);learn(journeys);shown=six;render();
+    const six=drivable(journeys).slice(0,8);learn(journeys);shown=six;render();
     if(mode==='departure'){
       $('out').insertAdjacentHTML('afterbegin','<p class="mute">Prüfe knappere Anschlüsse …</p>');
       await enrich(six);if(id!==runId)return;render();
