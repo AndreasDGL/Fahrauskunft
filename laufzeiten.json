@@ -6,6 +6,7 @@
   {"station":"Westkreuz","from":"S-Bahn 11","to":["S-Bahn 1"],"zuegig":30},
   {"station":"Westkreuz","from":"S-Bahn 11","to":["S-Bahn 2"],"zuegig":30},
   {"station":"Westkreuz","from":"S-Bahn 12","to":["S-Bahn 1"],"zuegig":30},
-  {"station":"Westkreuz","from":"S-Bahn 12","to":["S-Bahn 2"],"zuegig":30}
-  [{"station":"Mariendorfer Damm/Buckower Chaussee","from":["M76 Richtung U Walther-Schreiber-Platz","X71 Richtung U Alt-Mariendorf","X76 Richtung U Alt-Mariendorf"],"to":["X71 Richtung Flughafen BER","X11 Richtung S Schöneweide via Späthsfelde","M11 Richtung S Schöneweide via Johannisthal"],"entspannt":75}]
+  {"station":"Westkreuz","from":"S-Bahn 12","to":["S-Bahn 2"],"zuegig":30},
+  {"station":"Mariendorfer Damm/Buckower Chaussee","from":["M76 Richtung U Walther-Schreiber-Platz","X71 Richtung U Alt-Mariendorf","X76 Richtung U Alt-Mariendorf"],"to":["X71 Richtung Flughafen BER","X11 Richtung S Schöneweide via Späthsfelde","M11 Richtung S Schöneweide via Johannisthal"],"entspannt":75},
+  {"station":"Gerlinger Str.","from":["179 Richtung Buckow, Gerlinger Str."],"to":["172 Richtung S Lichtenrade"],"entspannt":20},
 ]
